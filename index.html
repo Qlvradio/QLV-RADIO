@@ -3,51 +3,124 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0a2a6b">
-<title>QLV RADIO</title>
+<meta name="theme-color" content="#FFD100">
+<title>QLV RADIO - La radio dei Veronesi par i veneti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
-  :root { --blu:#0a2a6b; --blu2:#123f9c; --giallo:#ffd100; }
-  body { margin:0; min-height:100vh; font-family:system-ui,sans-serif; color:#fff; text-align:center;
-         box-sizing:border-box; background:var(--blu); }
-  header { background:var(--giallo); color:var(--blu); padding:36px 16px 28px; border-bottom:8px solid var(--blu2); }
-  h1 { margin:0; font-size:2.4rem; letter-spacing:2px; }
-  header p { margin:8px 0 0; font-weight:700; }
-  main { padding:28px 16px; }
-  #ora { min-height:1.4em; margin-bottom:24px; color:#dbe6ff; }
-  button { font-size:1.2rem; font-weight:700; padding:16px 34px; border:0; border-radius:999px;
-           background:var(--giallo); color:var(--blu); }
-  button:disabled { opacity:.5; }
+  :root {
+    --giallo:#FFD100;
+    --giallo2:#B38F00;
+    --notte:#07225C;
+    --blu:#0E3585;
+    --chiaro:#F4F7FF;
+    --tenue:#B4C6F2;
+    --display:"Barlow Condensed","Arial Narrow",Impact,sans-serif;
+    --testo:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
   [hidden] { display:none !important; }
-  #cont { margin-top:28px; display:inline-block; padding:8px 18px; border-radius:999px;
-          border:2px solid var(--giallo); color:var(--giallo); font-weight:700; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--notte); color:var(--chiaro); font-family:var(--testo); font-size:1.05rem; line-height:1.5; text-align:center; overflow-x:hidden; }
+
+  .testata { background:var(--giallo); color:var(--notte); padding:46px 20px 40px; }
+  h1 { margin:0; font-family:var(--display); font-weight:800; font-size:clamp(4rem,23vw,7.2rem); line-height:.86; letter-spacing:.01em; text-shadow:4px 4px 0 rgba(14,53,133,.28); }
+  .slogan { display:inline-block; margin:22px 0 0; padding:7px 18px; border-radius:999px; background:var(--notte); color:var(--giallo); font-weight:600; font-size:1.05rem; transform:rotate(-2deg); }
+  .arcate { height:34px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='34'%3E%3Crect width='36' height='34' fill='%2307225C'/%3E%3Cpath d='M8 34V14a10 10 0 0 1 20 0V34z' fill='%23FFD100'/%3E%3C/svg%3E") center top repeat-x; }
+
+  main { max-width:520px; margin:0 auto; padding:0 20px 8px; }
+
+  .stage { padding:40px 20px 48px; overflow:hidden; background:radial-gradient(ellipse 90% 60% at 50% 66%, rgba(18,63,156,.95) 0%, rgba(18,63,156,0) 100%); }
+  .stage .in { max-width:520px; margin:0 auto; }
+  #stato { font-weight:600; color:var(--tenue); }
+  #stato::before { content:""; display:inline-block; width:9px; height:9px; margin-right:9px; border-radius:50%; background:#6F86C4; }
+  .on #stato::before { background:var(--giallo); animation:pulsa 1.4s ease-in-out infinite; }
+  #titolo { margin-top:6px; min-height:1.15em; font-family:var(--display); font-weight:700; font-size:clamp(2rem,8.5vw,2.8rem); line-height:1.1; overflow-wrap:anywhere; }
+
+  .radio { position:relative; width:210px; height:210px; margin:62px auto 52px; }
+  .radio i { position:absolute; inset:0; border:3px solid var(--giallo); border-radius:50%; opacity:0; animation:onda 3.6s ease-out infinite; pointer-events:none; }
+  .radio i:nth-child(2) { animation-delay:-1.2s; }
+  .radio i:nth-child(3) { animation-delay:-2.4s; }
+  .on .radio i { animation-duration:2.2s; }
+  .on .radio i:nth-child(2) { animation-delay:-.73s; }
+  .on .radio i:nth-child(3) { animation-delay:-1.47s; }
+  .radio:has(button:disabled) i { animation:none; }
+
+  #play { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; width:100%; height:100%; padding:0; border:0; border-radius:50%; background:var(--giallo); color:var(--notte); font-family:var(--display); font-weight:800; font-size:2.3rem; line-height:1; letter-spacing:.03em; cursor:pointer; box-shadow:0 9px 0 var(--giallo2), 0 18px 30px rgba(0,0,0,.35); transition:transform .12s, box-shadow .12s; }
+  #play::before { content:""; width:0; height:0; border-left:26px solid var(--notte); border-top:16px solid transparent; border-bottom:16px solid transparent; margin-left:8px; }
+  #play.on::before { width:24px; height:24px; margin:0; border:0; background:var(--notte); border-radius:3px; }
+  #play:active:not(:disabled) { transform:translateY(5px); box-shadow:0 4px 0 var(--giallo2), 0 8px 16px rgba(0,0,0,.35); }
+  #play:disabled { opacity:.55; cursor:default; }
+  #play:focus-visible, .info a:focus-visible { outline:3px solid var(--chiaro); outline-offset:4px; }
+
+  #cont { margin-top:6px; font-weight:600; color:var(--giallo); }
+
+  .info { margin-top:0; padding-top:32px; border-top:1px solid rgba(180,198,242,.3); }
+  .info h2 { margin:0 0 16px; font-family:var(--display); font-weight:700; font-size:1.8rem; line-height:1.15; }
+  .info a { display:inline-block; padding:15px 26px; border:3px solid var(--giallo); border-radius:10px; color:var(--giallo); font-weight:600; font-size:1.15rem; text-decoration:none; }
+
+  footer { max-width:520px; margin:0 auto; padding:34px 20px 36px; font-size:.75rem; line-height:1.5; color:var(--tenue); }
+  footer p { margin:0 0 6px; }
+
+  @keyframes onda { 0% { transform:scale(1); opacity:.6; } 100% { transform:scale(1.8); opacity:0; } }
+  @keyframes pulsa { 50% { opacity:.35; } }
+  @media (prefers-reduced-motion:reduce) {
+    .radio i { animation:none !important; }
+    .on #stato::before { animation:none; }
+  }
 </style>
 </head>
 <body>
-<header>
-<h1>📻 QLV RADIO</h1>
-<p>La radio dei Veronesi par i veneti</p>
+<header class="testata">
+  <h1>QLV RADIO</h1>
+  <p class="slogan">La radio dei Veronesi par i veneti</p>
 </header>
+<div class="arcate" aria-hidden="true"></div>
+
+<section class="stage" id="pannello" aria-label="Lettore radio">
+<div class="in">
+    <div id="stato" role="status">Caricamento...</div>
+    <div id="titolo" aria-live="polite"></div>
+    <audio id="a"></audio>
+    <div class="radio">
+      <i></i><i></i><i></i>
+      <button id="play" disabled>MÀCA QUA</button>
+    </div>
+    <div id="cont" hidden><span id="num">0</span> in ascolto adesso</div>
+</div>
+</section>
+
 <main>
-<div id="ora">Caricamento...</div>
-<audio id="a"></audio>
-<button id="play" disabled>MÀCA QUA</button>
-<div><div id="cont" hidden>👥 <span id="num">0</span> in ascolto adesso</div></div>
+  <section class="info">
+    <h2>Per informazioni, contatti e collaborazioni</h2>
+    <a href="https://www.facebook.com/questaleverona/" target="_blank" rel="noopener">Vai alla nostra pagina Facebook</a>
+  </section>
 </main>
+
+<footer>
+  <p>© 2026 QLV RADIO. Tutti i diritti riservati.</p>
+  <p>Le canzoni, i testi, le grafiche e tutti i contenuti di questo sito sono protetti: è vietata la riproduzione, la copia e la distribuzione senza autorizzazione.</p>
+</footer>
+
 <script>
 // Tutti calcolano la posizione dall'orologio: stessa traccia, stesso momento.
-// Le canzoni cambiano ordine a ogni giro; dopo ogni 3 canzoni va in onda 1 spot (in ordine fisso).
+// Le canzoni cambiano ordine a ogni giro; dopo ogni OGNI canzoni va in onda 1 spot (in ordine fisso).
 var EPOCH = Date.UTC(2026, 9, 30) / 1000;
 var OGNI = 2;
-var a = document.getElementById('a'), ora = document.getElementById('ora');
-var btn = document.getElementById('play');
+
+var a = document.getElementById('a');
+var stato = document.getElementById('stato'), titolo = document.getElementById('titolo');
+var btn = document.getElementById('play'), pannello = document.getElementById('pannello');
 var brani = [], durate = [], spot = [], durSpot = [], attivo = false;
 
-// Contatore ascoltatori: incolla qui l'indirizzo del tuo Firebase Realtime Database.
-// Lo vedi solo tu aprendo il sito con ?admin alla fine dell'indirizzo.
+// Contatore ascoltatori: lo vedi solo tu aprendo il sito con ?admin alla fine dell'indirizzo.
 var DATABASE_URL = 'https://qlv-radio-default-rtdb.firebaseio.com';
 var db = null, mio = null;
+
+function msg(s, t) { stato.textContent = s; titolo.textContent = t || ''; }
+
 function avviaContatore() {
   if (!DATABASE_URL || typeof firebase === 'undefined') return;
   try {
@@ -129,26 +202,32 @@ function sincronizza() {
   var el = p.sp ? spot[p.idx] : brani[p.idx];
   a.src = el.file;
   a.onloadedmetadata = function () { a.currentTime = p.t; a.play().catch(function () {}); };
-  ora.textContent = p.sp ? '📢 Pubblicità' : '▶ In onda: ' + el.titolo;
+  msg(p.sp ? 'Pubblicità' : 'In onda ora', p.sp ? 'Pausa pubblicitaria' : el.titolo);
 }
 a.onended = function () { if (attivo) sincronizza(); };
 
-ora.textContent = 'Preparo la radio...';
 avviaContatore();
+msg('Preparo la radio...');
 carica('playlist.json', brani, durate)
   .then(function () {
-    if (!brani.length) throw new Error('Nessun MP3 leggibile: controlla i nomi in playlist.json');
+    if (!brani.length) throw new Error('nessun MP3 leggibile, controlla i nomi in playlist.json');
     return carica('pubblicita.json', spot, durSpot).catch(function () {});
   })
   .then(function () {
-    ora.textContent = 'Pronta! Premi MÀCA QUA';
+    msg('Pronta', 'Premi MÀCA QUA per ascoltare');
     btn.disabled = false;
   })
-  .catch(function (e) { ora.textContent = 'Errore: ' + e.message; });
+  .catch(function (e) { msg('Errore', e.message); });
 
 btn.onclick = function () {
-  if (!attivo) { attivo = true; sincronizza(); entra(); btn.textContent = '⏹ STOP'; }
-  else { attivo = false; a.pause(); esci(); btn.textContent = 'MÀCA QUA'; ora.textContent = 'In pausa'; }
+  if (!attivo) {
+    attivo = true; sincronizza(); entra();
+    btn.textContent = 'STOP'; btn.classList.add('on'); pannello.classList.add('on');
+  } else {
+    attivo = false; a.pause(); esci();
+    btn.textContent = 'MÀCA QUA'; btn.classList.remove('on'); pannello.classList.remove('on');
+    msg('In pausa', 'Premi MÀCA QUA per riprendere');
+  }
 };
 </script>
 </body>
