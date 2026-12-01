@@ -48,7 +48,7 @@
   .on .radio i:nth-child(3) { animation-delay:-1.47s; }
   .radio:has(button:disabled) i { animation:none; }
 
-  #play { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; width:100%; height:100%; padding:0; border:0; border-radius:50%; background:var(--giallo); color:var(--notte); font-family:var(--display); font-weight:800; font-size:2.3rem; line-height:1; letter-spacing:.03em; cursor:pointer; box-shadow:0 9px 0 var(--giallo2), 0 18px 30px rgba(0,0,0,.35); transition:transform .12s, box-shadow .12s; }
+  #play { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; width:100%; height:100%; padding:0; border:0; border-radius:50%; background:var(--giallo); color:var(--notte); font-family:var(--display); font-weight:800; font-size:2rem; line-height:1; letter-spacing:.02em; white-space:nowrap; cursor:pointer; box-shadow:0 9px 0 var(--giallo2), 0 18px 30px rgba(0,0,0,.35); transition:transform .12s, box-shadow .12s; }
   #play::before { content:""; width:0; height:0; border-left:26px solid var(--notte); border-top:16px solid transparent; border-bottom:16px solid transparent; margin-left:8px; }
   #play.on::before { width:24px; height:24px; margin:0; border:0; background:var(--notte); border-radius:3px; }
   #play:active:not(:disabled) { transform:translateY(5px); box-shadow:0 4px 0 var(--giallo2), 0 8px 16px rgba(0,0,0,.35); }
@@ -57,7 +57,20 @@
 
   #cont { margin-top:6px; font-weight:600; color:var(--giallo); }
 
-  .info { margin-top:0; padding-top:32px; border-top:1px solid rgba(180,198,242,.3); }
+  .canzoni { margin-top:36px; text-align:left; }
+  .canzoni summary { list-style:none; cursor:pointer; text-align:center; padding:16px 20px; border-radius:10px; background:var(--giallo); color:var(--notte); font-family:var(--display); font-weight:800; font-size:1.6rem; letter-spacing:.02em; }
+  .canzoni summary::-webkit-details-marker { display:none; }
+  .canzoni summary:focus-visible { outline:3px solid var(--chiaro); outline-offset:4px; }
+  .canzoni summary::after { content:"+"; margin-left:12px; }
+  .canzoni details[open] summary::after { content:"\2212"; }
+  #elenco { list-style:none; margin:10px 0 0; padding:0; }
+  #elenco li { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px 4px; border-bottom:1px solid rgba(180,198,242,.25); }
+  #elenco .nome { font-weight:500; overflow-wrap:anywhere; }
+  #elenco button { flex:none; min-width:92px; padding:8px 16px; border:2px solid var(--giallo); border-radius:8px; background:transparent; color:var(--giallo); font-family:var(--testo); font-weight:600; font-size:.95rem; cursor:pointer; }
+  #elenco button:focus-visible { outline:3px solid var(--chiaro); outline-offset:3px; }
+  #elenco li.attiva .nome { color:var(--giallo); font-weight:600; }
+  #elenco li.attiva button { background:var(--giallo); color:var(--notte); }
+  .info { margin-top:36px; padding-top:32px; border-top:1px solid rgba(180,198,242,.3); }
   .info h2 { margin:0 0 16px; font-family:var(--display); font-weight:700; font-size:1.8rem; line-height:1.15; }
   .info a { display:inline-block; padding:15px 26px; border:3px solid var(--giallo); border-radius:10px; color:var(--giallo); font-weight:600; font-size:1.15rem; text-decoration:none; }
 
@@ -93,6 +106,13 @@
 </section>
 
 <main>
+  <section class="canzoni" id="canzoni" hidden>
+    <details>
+      <summary id="titoloElenco">Ascolta le canzoni</summary>
+      <ul id="elenco"></ul>
+    </details>
+  </section>
+
   <section class="info">
     <h2>Per informazioni, contatti e collaborazioni</h2>
     <a href="https://www.facebook.com/questaleverona/" target="_blank" rel="noopener">Vai alla nostra pagina Facebook</a>
@@ -118,6 +138,55 @@ var brani = [], durate = [], spot = [], durSpot = [], attivo = false;
 // Contatore ascoltatori: lo vedi solo tu aprendo il sito con ?admin alla fine dell'indirizzo.
 var DATABASE_URL = 'https://qlv-radio-default-rtdb.firebaseio.com';
 var db = null, mio = null;
+
+var righe = [], libero = -1;
+
+function aggiornaRighe() {
+  righe.forEach(function (r, n) {
+    var on = n === libero;
+    r.li.className = on ? 'attiva' : '';
+    r.bt.textContent = on ? 'Ferma' : 'Ascolta';
+    r.bt.setAttribute('aria-label', (on ? 'Ferma ' : 'Ascolta ') + brani[n].titolo);
+  });
+}
+function fermaLibero() {
+  if (libero > -1) { a.pause(); libero = -1; aggiornaRighe(); }
+}
+function ascoltaLibero(n) {
+  if (libero === n) {
+    fermaLibero(); pannello.classList.remove('on');
+    msg('In pausa', 'Scegli una canzone o premi MÀCA QUA');
+    return;
+  }
+  if (attivo) {
+    attivo = false; esci();
+    btn.textContent = 'MÀCA QUA'; btn.classList.remove('on');
+  }
+  libero = n;
+  a.onloadedmetadata = null;
+  a.src = brani[n].file;
+  a.play().catch(function () {});
+  pannello.classList.add('on');
+  msg('Ascolto libero', brani[n].titolo);
+  aggiornaRighe();
+}
+function riempi() {
+  var ul = document.getElementById('elenco');
+  ul.innerHTML = ''; righe = [];
+  brani.forEach(function (b, n) {
+    var li = document.createElement('li');
+    var nome = document.createElement('span');
+    nome.className = 'nome'; nome.textContent = b.titolo;
+    var bt = document.createElement('button');
+    bt.type = 'button';
+    bt.onclick = function () { ascoltaLibero(n); };
+    li.appendChild(nome); li.appendChild(bt); ul.appendChild(li);
+    righe.push({ li: li, bt: bt });
+  });
+  aggiornaRighe();
+  document.getElementById('titoloElenco').textContent = 'Ascolta le canzoni (' + brani.length + ')';
+  document.getElementById('canzoni').hidden = !brani.length;
+}
 
 function msg(s, t) { stato.textContent = s; titolo.textContent = t || ''; }
 
@@ -204,7 +273,13 @@ function sincronizza() {
   a.onloadedmetadata = function () { a.currentTime = p.t; a.play().catch(function () {}); };
   msg(p.sp ? 'Pubblicità' : 'In onda ora', p.sp ? 'Pausa pubblicitaria' : el.titolo);
 }
-a.onended = function () { if (attivo) sincronizza(); };
+a.onended = function () {
+  if (attivo) { sincronizza(); return; }
+  if (libero > -1) {
+    libero = -1; aggiornaRighe(); pannello.classList.remove('on');
+    msg('Brano finito', 'Scegli un\'altra canzone o premi MÀCA QUA');
+  }
+};
 
 avviaContatore();
 msg('Preparo la radio...');
@@ -214,6 +289,7 @@ carica('playlist.json', brani, durate)
     return carica('pubblicita.json', spot, durSpot).catch(function () {});
   })
   .then(function () {
+    riempi();
     msg('Pronta', 'Premi MÀCA QUA per ascoltare');
     btn.disabled = false;
   })
@@ -221,6 +297,7 @@ carica('playlist.json', brani, durate)
 
 btn.onclick = function () {
   if (!attivo) {
+    fermaLibero();
     attivo = true; sincronizza(); entra();
     btn.textContent = 'STOP'; btn.classList.add('on'); pannello.classList.add('on');
   } else {
