@@ -63,13 +63,22 @@
   .canzoni summary:focus-visible { outline:3px solid var(--chiaro); outline-offset:4px; }
   .canzoni summary::after { content:"+"; margin-left:12px; }
   .canzoni details[open] summary::after { content:"\2212"; }
-  #elenco { list-style:none; margin:10px 0 0; padding:0; }
-  #elenco li { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px 4px; border-bottom:1px solid rgba(180,198,242,.25); }
-  #elenco .nome { font-weight:500; overflow-wrap:anywhere; }
-  #elenco button { flex:none; min-width:92px; padding:8px 16px; border:2px solid var(--giallo); border-radius:8px; background:transparent; color:var(--giallo); font-family:var(--testo); font-weight:600; font-size:.95rem; cursor:pointer; }
+  .canzoni .hint { margin:14px 4px 4px; font-size:.95rem; color:var(--tenue); text-align:center; }
+  #elenco { list-style:none; margin:8px 0 0; padding:0; }
+  #elenco li { display:flex; align-items:flex-start; gap:14px; padding:14px 4px; border-bottom:1px solid rgba(180,198,242,.25); }
+  #elenco .pos { flex:none; display:grid; place-items:center; width:38px; height:38px; border-radius:50%; background:rgba(180,198,242,.18); font-family:var(--display); font-weight:800; font-size:1.3rem; }
+  #elenco li.top1 .pos { width:48px; height:48px; background:var(--giallo); color:var(--notte); font-size:1.7rem; }
+  #elenco li.top2 .pos { width:44px; height:44px; background:var(--chiaro); color:var(--notte); font-size:1.5rem; }
+  #elenco li.top1 .nome { font-size:1.25rem; font-weight:700; }
+  #elenco li.top2 .nome { font-size:1.12rem; font-weight:600; }
+  #elenco .corpo { flex:1; min-width:0; }
+  #elenco .nome { display:block; font-weight:500; overflow-wrap:anywhere; }
+  #elenco .azioni { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:9px; }
+  #elenco .conta { margin-right:auto; font-weight:600; color:var(--tenue); font-size:.95rem; }
+  #elenco button { padding:8px 16px; border:2px solid var(--giallo); border-radius:8px; background:transparent; color:var(--giallo); font-family:var(--testo); font-weight:600; font-size:.95rem; cursor:pointer; }
+  #elenco button.fatto { background:var(--giallo); color:var(--notte); }
   #elenco button:focus-visible { outline:3px solid var(--chiaro); outline-offset:3px; }
-  #elenco li.attiva .nome { color:var(--giallo); font-weight:600; }
-  #elenco li.attiva button { background:var(--giallo); color:var(--notte); }
+  #elenco li.attiva .nome { color:var(--giallo); }
   .info { margin-top:36px; padding-top:32px; border-top:1px solid rgba(180,198,242,.3); }
   .info h2 { margin:0 0 16px; font-family:var(--display); font-weight:700; font-size:1.8rem; line-height:1.15; }
   .info a { display:inline-block; padding:15px 26px; border:3px solid var(--giallo); border-radius:10px; color:var(--giallo); font-weight:600; font-size:1.15rem; text-decoration:none; }
@@ -107,8 +116,9 @@
 
 <main>
   <section class="canzoni" id="canzoni" hidden>
-    <details>
+    <details id="det">
       <summary id="titoloElenco">Ascolta le canzoni</summary>
+      <p class="hint" id="hint" hidden>Ascolta e vota le tue preferite: quelle con più voti salgono in classifica.</p>
       <ul id="elenco"></ul>
     </details>
   </section>
@@ -139,14 +149,55 @@ var brani = [], durate = [], spot = [], durSpot = [], attivo = false;
 var DATABASE_URL = 'https://qlv-radio-default-rtdb.firebaseio.com';
 var db = null, mio = null;
 
-var righe = [], libero = -1;
+var righe = [], libero = -1, voti = {}, mieVoti = {}, seguendo = false;
+try { mieVoti = JSON.parse(localStorage.getItem('qlvVoti') || '{}') || {}; } catch (e) { mieVoti = {}; }
+
+function idDi(b) { return b.file.replace(/\.[^.\/]*$/, '').toLowerCase().replace(/[^a-z0-9_-]/g, '_'); }
 
 function aggiornaRighe() {
   righe.forEach(function (r, n) {
-    var on = n === libero;
-    r.li.className = on ? 'attiva' : '';
+    var on = n === libero, v = mieVoti[idDi(brani[n])];
+    r.li.classList.toggle('attiva', on);
     r.bt.textContent = on ? 'Ferma' : 'Ascolta';
     r.bt.setAttribute('aria-label', (on ? 'Ferma ' : 'Ascolta ') + brani[n].titolo);
+    r.vb.textContent = v ? 'Votata' : 'Vota';
+    r.vb.classList.toggle('fatto', !!v);
+    r.vb.setAttribute('aria-pressed', v ? 'true' : 'false');
+    r.vb.setAttribute('aria-label', (v ? 'Togli il voto a ' : 'Vota ') + brani[n].titolo);
+  });
+}
+function ordina() {
+  var ul = document.getElementById('elenco'), f = document.activeElement;
+  var ordine = brani.map(function (b, n) { return n; });
+  ordine.sort(function (x, y) { return (voti[idDi(brani[y])] || 0) - (voti[idDi(brani[x])] || 0) || x - y; });
+  ordine.forEach(function (n, pos) {
+    var r = righe[n], c = voti[idDi(brani[n])] || 0;
+    ul.appendChild(r.li);
+    r.pos.textContent = pos + 1;
+    r.conta.textContent = c === 1 ? '1 voto' : c + ' voti';
+    r.li.classList.toggle('top1', pos === 0 && c > 0);
+    r.li.classList.toggle('top2', pos === 1 && c > 0);
+  });
+  if (f && f !== document.body && f.focus) f.focus();
+}
+function seguiVoti() {
+  if (!db || seguendo) return;
+  seguendo = true;
+  try {
+    db.ref('voti').on('value', function (s) { voti = s.val() || {}; ordina(); }, function () { seguendo = false; });
+  } catch (e) { seguendo = false; }
+}
+function vota(n) {
+  if (!db) return;
+  var id = idDi(brani[n]), gia = !!mieVoti[id];
+  db.ref('voti/' + id).transaction(function (v) {
+    v = v || 0;
+    return gia ? Math.max(0, v - 1) : v + 1;
+  }, function (err, ok) {
+    if (err || !ok) return;
+    if (gia) delete mieVoti[id]; else mieVoti[id] = true;
+    try { localStorage.setItem('qlvVoti', JSON.stringify(mieVoti)); } catch (e) {}
+    aggiornaRighe();
   });
 }
 function fermaLibero() {
@@ -154,15 +205,16 @@ function fermaLibero() {
 }
 function ascoltaLibero(n) {
   if (libero === n) {
-    fermaLibero(); pannello.classList.remove('on');
+    fermaLibero(); esci(); pannello.classList.remove('on');
     msg('In pausa', 'Scegli una canzone o premi MÀCA QUA');
     return;
   }
   if (attivo) {
-    attivo = false; esci();
+    attivo = false;
     btn.textContent = 'MÀCA QUA'; btn.classList.remove('on');
   }
   libero = n;
+  entra();
   a.onloadedmetadata = null;
   a.src = brani[n].file;
   a.play().catch(function () {});
@@ -175,17 +227,26 @@ function riempi() {
   ul.innerHTML = ''; righe = [];
   brani.forEach(function (b, n) {
     var li = document.createElement('li');
-    var nome = document.createElement('span');
-    nome.className = 'nome'; nome.textContent = b.titolo;
-    var bt = document.createElement('button');
-    bt.type = 'button';
+    var pos = document.createElement('span'); pos.className = 'pos'; pos.textContent = n + 1;
+    var corpo = document.createElement('div'); corpo.className = 'corpo';
+    var nome = document.createElement('span'); nome.className = 'nome'; nome.textContent = b.titolo;
+    var az = document.createElement('div'); az.className = 'azioni';
+    var conta = document.createElement('span'); conta.className = 'conta'; conta.hidden = !db;
+    var bt = document.createElement('button'); bt.type = 'button';
     bt.onclick = function () { ascoltaLibero(n); };
-    li.appendChild(nome); li.appendChild(bt); ul.appendChild(li);
-    righe.push({ li: li, bt: bt });
+    var vb = document.createElement('button'); vb.type = 'button'; vb.hidden = !db;
+    vb.onclick = function () { vota(n); };
+    az.appendChild(conta); az.appendChild(bt); az.appendChild(vb);
+    corpo.appendChild(nome); corpo.appendChild(az);
+    li.appendChild(pos); li.appendChild(corpo);
+    ul.appendChild(li);
+    righe.push({ li: li, pos: pos, conta: conta, bt: bt, vb: vb });
   });
-  aggiornaRighe();
-  document.getElementById('titoloElenco').textContent = 'Ascolta le canzoni (' + brani.length + ')';
+  ordina(); aggiornaRighe();
+  document.getElementById('titoloElenco').textContent = (db ? 'Classifica' : 'Ascolta le canzoni') + ' (' + brani.length + ')';
+  document.getElementById('hint').hidden = !db;
   document.getElementById('canzoni').hidden = !brani.length;
+  document.getElementById('det').addEventListener('toggle', function () { if (this.open) seguiVoti(); });
 }
 
 function msg(s, t) { stato.textContent = s; titolo.textContent = t || ''; }
@@ -276,7 +337,7 @@ function sincronizza() {
 a.onended = function () {
   if (attivo) { sincronizza(); return; }
   if (libero > -1) {
-    libero = -1; aggiornaRighe(); pannello.classList.remove('on');
+    libero = -1; aggiornaRighe(); esci(); pannello.classList.remove('on');
     msg('Brano finito', 'Scegli un\'altra canzone o premi MÀCA QUA');
   }
 };
