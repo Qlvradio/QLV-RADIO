@@ -6,7 +6,7 @@
   { "titolo": "Impraticabile", "file": "impraticabile.mp3"},
   { "titolo": "Tutù mussetta", "file": "tutu.mp3" }, 
   { "titolo": "Pearà", "file": "pearà.mp3"}, 
-  { "titolo": "BAM BAM   'Fred da Garda' ", "file": "meteoverona.mp3"}, 
+  { "titolo": "BAM BAM ", "file": "meteoverona.mp3"}, 
   { "titolo": "Rosario", "file": "rosario.mp3"}, 
   { "titolo": "Piuttosto", "file": "piutosto.mp3"}, 
   { "titolo": "Pan e Vin", "file": "panvin.mp3"}, 
@@ -32,7 +32,8 @@
   { "titolo": "Spizza", "file" : "spizza.mp3"}, 
   { "titolo": "Sgionfo", "file": "sgionfo.mp3"}, 
   { "titolo": "Ultimo", "file": "ultimo.mp3"}, 
-  { "titolo": "Ale bombe del canon", "file": "bombe.mp3"} 
+  { "titolo": "Ale bombe del canon", "file": "bombe.mp3"}, 
+  { "titolo": "Pim Pum Pam", "file": "pimpumpam.mp3"} 
 ]
 
 
