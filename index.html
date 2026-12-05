@@ -25,21 +25,21 @@
   * { box-sizing:border-box; }
   body { margin:0; background:var(--notte); color:var(--chiaro); font-family:var(--testo); font-size:1.05rem; line-height:1.5; text-align:center; overflow-x:hidden; }
 
-  .testata { background:var(--giallo); color:var(--notte); padding:46px 20px 40px; }
-  h1 { margin:0; font-family:var(--display); font-weight:800; font-size:clamp(4rem,23vw,7.2rem); line-height:.86; letter-spacing:.01em; text-shadow:4px 4px 0 rgba(14,53,133,.28); }
-  .slogan { display:inline-block; margin:22px 0 0; padding:7px 18px; border-radius:999px; background:var(--notte); color:var(--giallo); font-weight:600; font-size:1.05rem; transform:rotate(-2deg); }
-  .arcate { height:34px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='34'%3E%3Crect width='36' height='34' fill='%2307225C'/%3E%3Cpath d='M8 34V14a10 10 0 0 1 20 0V34z' fill='%23FFD100'/%3E%3C/svg%3E") center top repeat-x; }
+  .testata { background:var(--giallo); color:var(--notte); padding:22px 16px 18px; }
+  h1 { margin:0; font-family:var(--display); font-weight:800; font-size:clamp(2.8rem,13.5vw,4.6rem); line-height:.9; letter-spacing:.01em; white-space:nowrap; text-shadow:3px 3px 0 rgba(14,53,133,.28); }
+  .slogan { display:inline-block; margin:12px 0 0; padding:5px 15px; border-radius:999px; background:var(--notte); color:var(--giallo); font-weight:600; font-size:.95rem; transform:rotate(-2deg); }
+  .arcate { height:26px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='34'%3E%3Crect width='36' height='34' fill='%2307225C'/%3E%3Cpath d='M8 34V14a10 10 0 0 1 20 0V34z' fill='%23FFD100'/%3E%3C/svg%3E") center top repeat-x; }
 
   main { max-width:520px; margin:0 auto; padding:0 20px 8px; }
 
-  .stage { padding:40px 20px 48px; overflow:hidden; background:radial-gradient(ellipse 90% 60% at 50% 66%, rgba(18,63,156,.95) 0%, rgba(18,63,156,0) 100%); }
+  .stage { padding:20px 20px 14px; overflow:hidden; background:radial-gradient(ellipse 90% 70% at 50% 62%, rgba(18,63,156,.95) 0%, rgba(18,63,156,0) 100%); }
   .stage .in { max-width:520px; margin:0 auto; }
   #stato { font-weight:600; color:var(--tenue); }
   #stato::before { content:""; display:inline-block; width:9px; height:9px; margin-right:9px; border-radius:50%; background:#6F86C4; }
   .on #stato::before { background:var(--giallo); animation:pulsa 1.4s ease-in-out infinite; }
-  #titolo { margin-top:6px; min-height:1.15em; font-family:var(--display); font-weight:700; font-size:clamp(2rem,8.5vw,2.8rem); line-height:1.1; overflow-wrap:anywhere; }
+  #titolo { margin-top:2px; min-height:1.15em; font-family:var(--display); font-weight:700; font-size:clamp(1.6rem,7vw,2.2rem); line-height:1.1; overflow-wrap:anywhere; }
 
-  .radio { position:relative; width:210px; height:210px; margin:62px auto 52px; }
+  .radio { position:relative; width:150px; height:150px; margin:34px auto 34px; }
   .radio i { position:absolute; inset:0; border:3px solid var(--giallo); border-radius:50%; opacity:0; animation:onda 3.6s ease-out infinite; pointer-events:none; }
   .radio i:nth-child(2) { animation-delay:-1.2s; }
   .radio i:nth-child(3) { animation-delay:-2.4s; }
@@ -48,27 +48,32 @@
   .on .radio i:nth-child(3) { animation-delay:-1.47s; }
   .radio:has(button:disabled) i { animation:none; }
 
-  #play { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; width:100%; height:100%; padding:0; border:0; border-radius:50%; background:var(--giallo); color:var(--notte); font-family:var(--display); font-weight:800; font-size:2rem; line-height:1; letter-spacing:.02em; white-space:nowrap; cursor:pointer; box-shadow:0 9px 0 var(--giallo2), 0 18px 30px rgba(0,0,0,.35); transition:transform .12s, box-shadow .12s; }
-  #play::before { content:""; width:0; height:0; border-left:26px solid var(--notte); border-top:16px solid transparent; border-bottom:16px solid transparent; margin-left:8px; }
-  #play.on::before { width:24px; height:24px; margin:0; border:0; background:var(--notte); border-radius:3px; }
+  #play { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; width:100%; height:100%; padding:0; border:0; border-radius:50%; background:var(--giallo); color:var(--notte); font-family:var(--display); font-weight:800; font-size:1.5rem; line-height:1; letter-spacing:.02em; white-space:nowrap; cursor:pointer; box-shadow:0 7px 0 var(--giallo2), 0 14px 24px rgba(0,0,0,.35); transition:transform .12s, box-shadow .12s; }
+  #play::before { content:""; width:0; height:0; border-left:19px solid var(--notte); border-top:12px solid transparent; border-bottom:12px solid transparent; margin-left:6px; }
+  #play.on::before { width:18px; height:18px; margin:0; border:0; background:var(--notte); border-radius:3px; }
   #play:active:not(:disabled) { transform:translateY(5px); box-shadow:0 4px 0 var(--giallo2), 0 8px 16px rgba(0,0,0,.35); }
   #play:disabled { opacity:.55; cursor:default; }
-  #play:focus-visible, .info a:focus-visible { outline:3px solid var(--chiaro); outline-offset:4px; }
+  #play:focus-visible { outline:3px solid var(--chiaro); outline-offset:4px; }
 
-  #cont { margin-top:6px; font-weight:600; color:var(--giallo); }
+  #cont { margin-top:-12px; font-weight:600; color:var(--giallo); }
 
-  .canzoni { margin-top:36px; text-align:left; }
-  .canzoni summary { list-style:none; cursor:pointer; text-align:center; padding:16px 20px; border-radius:10px; background:var(--giallo); color:var(--notte); font-family:var(--display); font-weight:800; font-size:1.6rem; letter-spacing:.02em; }
+  .canzoni { margin-top:6px; text-align:left; }
+  .canzoni summary { display:flex; align-items:center; gap:14px; padding:12px 16px; border-radius:14px; background:var(--giallo); color:var(--notte); cursor:pointer; list-style:none; box-shadow:0 6px 0 var(--giallo2), 0 12px 22px rgba(0,0,0,.3); transition:transform .12s, box-shadow .12s; }
+  .canzoni summary:active { transform:translateY(4px); box-shadow:0 2px 0 var(--giallo2), 0 5px 10px rgba(0,0,0,.3); }
+  .canzoni summary .podio { flex:none; width:44px; height:38px; }
+  .canzoni summary .tx { flex:1; min-width:0; }
+  .canzoni summary b { display:block; font-family:var(--display); font-weight:800; font-size:2rem; line-height:1; letter-spacing:.04em; text-transform:uppercase; }
+  .canzoni summary small { display:block; margin-top:3px; font-weight:600; font-size:.88rem; }
+  .canzoni summary .chev { flex:none; width:12px; height:12px; margin:0 6px 4px 0; border-right:3px solid var(--notte); border-bottom:3px solid var(--notte); transform:rotate(45deg); transition:transform .2s; }
+  .canzoni details[open] summary .chev { transform:rotate(-135deg); margin-bottom:-4px; }
   .canzoni summary::-webkit-details-marker { display:none; }
   .canzoni summary:focus-visible { outline:3px solid var(--chiaro); outline-offset:4px; }
-  .canzoni summary::after { content:"+"; margin-left:12px; }
-  .canzoni details[open] summary::after { content:"\2212"; }
-  .canzoni .hint { margin:14px 4px 4px; font-size:.95rem; color:var(--tenue); text-align:center; }
-  #elenco { list-style:none; margin:8px 0 0; padding:0; }
-  #elenco li { display:flex; align-items:flex-start; gap:14px; padding:14px 4px; border-bottom:1px solid rgba(180,198,242,.25); }
-  #elenco .pos { flex:none; display:grid; place-items:center; width:38px; height:38px; border-radius:50%; background:rgba(180,198,242,.18); font-family:var(--display); font-weight:800; font-size:1.3rem; }
-  #elenco li.top1 .pos { width:48px; height:48px; background:var(--giallo); color:var(--notte); font-size:1.7rem; }
-  #elenco li.top2 .pos { width:44px; height:44px; background:var(--chiaro); color:var(--notte); font-size:1.5rem; }
+  #elenco { list-style:none; margin:16px 0 0; padding:0; }
+  #elenco li { display:flex; align-items:flex-start; gap:14px; padding:10px 4px; border-bottom:1px solid rgba(180,198,242,.25); }
+  #elenco .pos { flex:none; display:flex; justify-content:center; width:48px; }
+  #elenco .num { display:grid; place-items:center; width:38px; height:38px; border-radius:50%; background:rgba(180,198,242,.18); font-family:var(--display); font-weight:800; font-size:1.3rem; }
+  #elenco li.top1 .num { width:48px; height:48px; background:var(--giallo); color:var(--notte); font-size:1.7rem; }
+  #elenco li.top2 .num { width:44px; height:44px; background:var(--chiaro); color:var(--notte); font-size:1.5rem; }
   #elenco li.top1 .nome { font-size:1.25rem; font-weight:700; }
   #elenco li.top2 .nome { font-size:1.12rem; font-weight:600; }
   #elenco .corpo { flex:1; min-width:0; }
@@ -79,9 +84,6 @@
   #elenco button.fatto { background:var(--giallo); color:var(--notte); }
   #elenco button:focus-visible { outline:3px solid var(--chiaro); outline-offset:3px; }
   #elenco li.attiva .nome { color:var(--giallo); }
-  .info { margin-top:36px; padding-top:32px; border-top:1px solid rgba(180,198,242,.3); }
-  .info h2 { margin:0 0 16px; font-family:var(--display); font-weight:700; font-size:1.8rem; line-height:1.15; }
-  .info a { display:inline-block; padding:15px 26px; border:3px solid var(--giallo); border-radius:10px; color:var(--giallo); font-weight:600; font-size:1.15rem; text-decoration:none; }
 
   footer { max-width:520px; margin:0 auto; padding:34px 20px 36px; font-size:.75rem; line-height:1.5; color:var(--tenue); }
   footer p { margin:0 0 6px; }
@@ -116,17 +118,16 @@
 
 <main>
   <section class="canzoni" id="canzoni" hidden>
-    <details id="det">
-      <summary id="titoloElenco">Ascolta le canzoni</summary>
-      <p class="hint" id="hint" hidden>Ascolta e vota le tue preferite: quelle con più voti salgono in classifica.</p>
+    <details id="det" open>
+      <summary>
+        <svg class="podio" viewBox="0 0 44 38" aria-hidden="true"><rect x="2" y="16" width="12" height="22" rx="2" fill="#07225C"/><rect x="16" y="3" width="12" height="35" rx="2" fill="#07225C"/><rect x="30" y="23" width="12" height="15" rx="2" fill="#07225C"/></svg>
+        <span class="tx"><b id="titoloElenco">Classifica</b><small id="sotto">Vota le tue preferite</small></span>
+        <span class="chev" aria-hidden="true"></span>
+      </summary>
       <ul id="elenco"></ul>
     </details>
   </section>
 
-  <section class="info">
-    <h2>Per informazioni, contatti e collaborazioni</h2>
-    <a href="https://www.facebook.com/questaleverona/" target="_blank" rel="noopener">Vai alla nostra pagina Facebook</a>
-  </section>
 </main>
 
 <footer>
@@ -227,7 +228,8 @@ function riempi() {
   ul.innerHTML = ''; righe = [];
   brani.forEach(function (b, n) {
     var li = document.createElement('li');
-    var pos = document.createElement('span'); pos.className = 'pos'; pos.textContent = n + 1;
+    var pos = document.createElement('span'); pos.className = 'pos';
+    var num = document.createElement('span'); num.className = 'num'; num.textContent = n + 1; pos.appendChild(num);
     var corpo = document.createElement('div'); corpo.className = 'corpo';
     var nome = document.createElement('span'); nome.className = 'nome'; nome.textContent = b.titolo;
     var az = document.createElement('div'); az.className = 'azioni';
@@ -240,13 +242,15 @@ function riempi() {
     corpo.appendChild(nome); corpo.appendChild(az);
     li.appendChild(pos); li.appendChild(corpo);
     ul.appendChild(li);
-    righe.push({ li: li, pos: pos, conta: conta, bt: bt, vb: vb });
+    righe.push({ li: li, pos: num, conta: conta, bt: bt, vb: vb });
   });
   ordina(); aggiornaRighe();
-  document.getElementById('titoloElenco').textContent = (db ? 'Classifica' : 'Ascolta le canzoni') + ' (' + brani.length + ')';
-  document.getElementById('hint').hidden = !db;
+  document.getElementById('titoloElenco').textContent = db ? 'Classifica' : 'Le canzoni';
+  document.getElementById('sotto').textContent = brani.length + (brani.length === 1 ? ' canzone' : ' canzoni') + (db ? ' · vota e ascolta' : ' · ascolta quando vuoi');
   document.getElementById('canzoni').hidden = !brani.length;
-  document.getElementById('det').addEventListener('toggle', function () { if (this.open) seguiVoti(); });
+  var det = document.getElementById('det');
+  det.addEventListener('toggle', function () { if (this.open) seguiVoti(); });
+  if (det.open) seguiVoti();
 }
 
 function msg(s, t) { stato.textContent = s; titolo.textContent = t || ''; }
@@ -351,7 +355,7 @@ carica('playlist.json', brani, durate)
   })
   .then(function () {
     riempi();
-    msg('Pronta', 'Premi MÀCA QUA per ascoltare');
+    msg('Pronta', 'Premi MÀCA QUA');
     btn.disabled = false;
   })
   .catch(function (e) { msg('Errore', e.message); });
