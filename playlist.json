@@ -34,7 +34,9 @@
   { "titolo": "Ultimo", "file": "ultimo.mp3"}, 
   { "titolo": "Ale bombe del canon", "file": "bombe.mp3"}, 
   { "titolo": "Pim Pum Pam", "file": "pimpumpam.mp3"}, 
-  { "titolo": "Michelasso", "file": "michelasso.mp3"} 
+  { "titolo": "Michelasso", "file": "michelasso.mp3"}, 
+  { "titolo": "Fredo, giàsso, nebbia... ", "file": "Fredo.mp3"} 
+]
 ]
 
 
