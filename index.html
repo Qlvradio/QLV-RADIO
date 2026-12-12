@@ -358,10 +358,12 @@ function esci() { if (mio) { mio.remove(); mio = null; } }
 
 function durata(url) {
   return new Promise(function (ok) {
-    var t = new Audio();
+    var t = new Audio(), fatto = false;
+    function fine(v) { if (!fatto) { fatto = true; ok(v > 0 ? v : 0); } }
     t.preload = 'metadata';
-    t.onloadedmetadata = function () { ok(t.duration); };
-    t.onerror = function () { ok(0); };
+    t.onloadedmetadata = function () { fine(t.duration); };
+    t.onerror = function () { fine(0); };
+    setTimeout(function () { fine(0); }, 8000);
     t.src = url;
   });
 }
@@ -370,7 +372,9 @@ function carica(file, lista, dur) {
     .then(function (r) { if (!r.ok) throw new Error(file + ' non trovato'); return r.json(); })
     .then(function (d) {
       return Promise.all(d.map(function (b) { return durata(b.file); })).then(function (ds) {
-        d.forEach(function (b, n) { if (ds[n] > 0) { lista.push(b); dur.push(ds[n]); } });
+        // Tutti i brani della playlist restano in classifica, anche a 0 voti
+        // o se un MP3 non carica i metadati: mai nasconderli.
+        d.forEach(function (b, n) { lista.push(b); dur.push(ds[n] > 0 ? ds[n] : 0); });
       });
     });
 }
@@ -404,6 +408,7 @@ function trova() {
         seq.push({ sp: true, idx: m, d: durSpot[m] });
       }
     }
+    if (!seq.some(function (x) { return x.d > 0; })) return { sp: false, idx: ord[0] || 0, t: 0, dopo: null };
     for (var k = 0; k < seq.length; k++) {
       if (s < seq[k].d) return { sp: seq[k].sp, idx: seq[k].idx, t: s, dopo: seq[k+1] || null };
       s -= seq[k].d;
