@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#FFD100">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="QLV RADIO">
 <title>QLV RADIO - La radio dei Veronesi par i veneti</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,7 +30,7 @@
   * { box-sizing:border-box; }
   body { margin:0; background:var(--notte); color:var(--chiaro); font-family:var(--testo); font-size:1.05rem; line-height:1.5; text-align:center; overflow-x:hidden; }
 
-  .testata { background:var(--giallo); color:var(--notte); padding:22px 16px 18px; }
+  .testata { position:relative; background:var(--giallo); color:var(--notte); padding:42px 16px 18px; }
   h1 { margin:0; font-family:var(--display); font-weight:800; font-size:clamp(2.8rem,13.5vw,4.6rem); line-height:.9; letter-spacing:.01em; white-space:nowrap; text-shadow:3px 3px 0 rgba(14,53,133,.28); }
   .slogan { display:inline-block; margin:12px 0 0; padding:5px 15px; border-radius:999px; background:var(--notte); color:var(--giallo); font-weight:600; font-size:.95rem; transform:rotate(-2deg); }
   .arcate { height:26px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='34'%3E%3Crect width='36' height='34' fill='%2307225C'/%3E%3Cpath d='M8 34V14a10 10 0 0 1 20 0V34z' fill='%23FFD100'/%3E%3C/svg%3E") center top repeat-x; }
@@ -88,6 +93,15 @@
   footer { max-width:520px; margin:0 auto; padding:34px 20px 36px; font-size:.75rem; line-height:1.5; color:var(--tenue); }
   footer p { margin:0 0 6px; }
 
+  .chip { position:absolute; top:10px; right:10px; padding:6px 12px; border:0; border-radius:999px; background:var(--notte); color:var(--giallo); font-family:var(--testo); font-weight:600; font-size:.78rem; cursor:pointer; }
+  .chip:focus-visible { outline:3px solid var(--notte); outline-offset:3px; }
+  dialog { width:min(92vw,420px); border:0; border-radius:16px; padding:24px 22px 20px; background:var(--chiaro); color:var(--notte); text-align:left; }
+  dialog::backdrop { background:rgba(3,12,40,.75); }
+  dialog h2 { margin:0 0 12px; font-family:var(--display); font-weight:800; font-size:1.9rem; line-height:1.05; }
+  dialog ol { margin:0 0 18px; padding-left:1.3em; }
+  dialog li { margin-bottom:9px; }
+  dialog p { margin:0 0 14px; }
+  dialog button { width:100%; padding:13px; border:0; border-radius:10px; background:var(--giallo); color:var(--notte); font-family:var(--display); font-weight:800; font-size:1.4rem; letter-spacing:.04em; cursor:pointer; box-shadow:0 4px 0 var(--giallo2); }
   @keyframes onda { 0% { transform:scale(1); opacity:.6; } 100% { transform:scale(1.8); opacity:0; } }
   @keyframes pulsa { 50% { opacity:.35; } }
   @media (prefers-reduced-motion:reduce) {
@@ -98,6 +112,7 @@
 </head>
 <body>
 <header class="testata">
+  <button id="home" class="chip" type="button">+ Aggiungi alla Home</button>
   <h1>QLV RADIO</h1>
   <p class="slogan">La radio dei Veronesi par i veneti</p>
 </header>
@@ -134,6 +149,12 @@
   <p>© 2026 QLV RADIO. Tutti i diritti riservati.</p>
   <p>Le canzoni, i testi, le grafiche e tutti i contenuti di questo sito sono protetti: è vietata la riproduzione, la copia e la distribuzione senza autorizzazione.</p>
 </footer>
+
+<dialog id="guida" aria-labelledby="guidaTit">
+  <h2 id="guidaTit">Aggiungi QLV RADIO alla Home</h2>
+  <div id="guidaCorpo"></div>
+  <button type="button" id="guidaChiudi">CHIUDI</button>
+</dialog>
 
 <script>
 // Tutti calcolano la posizione dall'orologio: stessa traccia, stesso momento.
@@ -371,6 +392,39 @@ btn.onclick = function () {
     msg('In pausa', 'Premi MÀCA QUA per riprendere');
   }
 };
+
+// ---------- Aggiungi alla schermata Home ----------
+var invito = null, chip = document.getElementById('home');
+var guida = document.getElementById('guida'), corpo = document.getElementById('guidaCorpo');
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); invito = e; });
+window.addEventListener('appinstalled', function () { chip.hidden = true; });
+if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone) chip.hidden = true;
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(function () {});
+}
+function mostraGuida() {
+  var ua = navigator.userAgent || '', h;
+  if (/FBAN|FBAV|FB_IAB|Instagram/i.test(ua)) {
+    h = '<p>Stai usando il browser dentro Facebook, da qui non si può aggiungere alla Home.</p><ol><li>Tocca i <b>tre puntini</b> (in alto o in basso).</li><li>Scegli <b>Apri nel browser</b>.</li><li>Poi tocca di nuovo <b>+ Aggiungi alla Home</b>.</li></ol>';
+  } else if (/iPad|iPhone|iPod/.test(ua)) {
+    h = '<ol><li>Tocca il tasto <b>Condividi</b> (il quadrato con la freccia in su) in basso.</li><li>Scorri e tocca <b>Aggiungi alla schermata Home</b>.</li><li>Tocca <b>Aggiungi</b> in alto a destra.</li></ol><p>Funziona dal browser <b>Safari</b>.</p>';
+  } else if (/Android/.test(ua)) {
+    h = '<ol><li>Tocca i <b>tre puntini</b> in alto a destra del browser.</li><li>Tocca <b>Aggiungi a schermata Home</b> oppure <b>Installa app</b>.</li><li>Conferma con <b>Aggiungi</b>.</li></ol>';
+  } else {
+    h = '<ol><li>Apri il menu del tuo browser.</li><li>Cerca <b>Installa</b> oppure <b>Aggiungi alla schermata Home</b>.</li></ol>';
+  }
+  corpo.innerHTML = h;
+  if (guida.showModal) guida.showModal(); else guida.setAttribute('open', '');
+}
+chip.onclick = function () {
+  if (invito) {
+    invito.prompt();
+    invito.userChoice.then(function () { invito = null; });
+    return;
+  }
+  mostraGuida();
+};
+document.getElementById('guidaChiudi').onclick = function () { if (guida.close) guida.close(); else guida.removeAttribute('open'); };
 </script>
 </body>
 </html>
