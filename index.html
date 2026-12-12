@@ -146,9 +146,6 @@
 
 
   /* Super reaction al voto: overlay non blocca tocchi/player. */
-  #superSuono { margin-top:8px; padding:8px 14px; border:2px solid rgba(255,209,0,.8); border-radius:999px; background:transparent; color:var(--chiaro); font-family:var(--testo); font-weight:800; font-size:.92rem; cursor:pointer; }
-  #superSuono[aria-pressed="false"] { opacity:.55; }
-  #superSuono:focus-visible { outline:3px solid #fff; outline-offset:3px; }
   #superVoto { position:fixed; inset:0; z-index:999; display:grid; place-items:center; pointer-events:none; overflow:hidden; }
   #superVoto[hidden] { display:none !important; }
   .superCard { position:relative; z-index:2; max-width:min(92vw,560px); padding:24px 22px; border:4px solid var(--giallo); border-radius:26px; background:rgba(7,34,92,.94); color:#fff; text-align:center; box-shadow:0 18px 55px rgba(0,0,0,.5),0 0 0 8px rgba(255,209,0,.18); animation:superEntra .38s cubic-bezier(.2,1.6,.4,1) both; }
@@ -236,7 +233,6 @@
         </button>
       </div>
       <p id="reazioniStato" role="status"></p>
-      <button id="superSuono" type="button" aria-pressed="true">🔊 Suono super voto</button>
     </div>
     <div id="emojiVolanti" aria-hidden="true"></div>
     <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
@@ -592,57 +588,7 @@ aggiornaReazioniUI();
 // Evento anonimo voti-live/{id} = {songId, ts}. Titolo/autore ricavati solo
 // dalla playlist locale via songId: nessun nome utente, nessun testo libero.
 var superCoda = [], superMostrando = false, superVisti = {}, superAvviata = false;
-var superUltimaPulizia = 0, superAudioCtx = null, superAudioSbloccato = false;
-var superSuonoOn = true;
-try { superSuonoOn = localStorage.getItem('qlvSuperSuono') !== '0'; } catch (e) {}
-function aggiornaSuperSuonoUI() {
-  var b = document.getElementById('superSuono');
-  if (!b) return;
-  b.setAttribute('aria-pressed', superSuonoOn ? 'true' : 'false');
-  b.textContent = superSuonoOn ? '🔊 Suono super voto' : '🔇 Suono super voto';
-}
-function sbloccaSuperAudio() {
-  if (superAudioSbloccato) return;
-  try {
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    if (!superAudioCtx) superAudioCtx = new AC();
-    if (superAudioCtx.state === 'suspended') superAudioCtx.resume();
-    superAudioSbloccato = true;
-  } catch (e) {}
-}
-// L'audio parte solo dopo un gesto dell'utente (play, voto, tap): niente autoplay.
-['pointerdown','keydown','touchstart'].forEach(function (ev) {
-  window.addEventListener(ev, sbloccaSuperAudio, { passive: true });
-});
-function boomSuper(ritardo, volume) {
-  if (!superSuonoOn || !superAudioSbloccato || !superAudioCtx) return;
-  try {
-    var ctx = superAudioCtx, t0 = ctx.currentTime + (ritardo || 0);
-    if (ctx.state === 'suspended') ctx.resume();
-    var durata = 0.75, buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * durata), ctx.sampleRate);
-    var dati = buffer.getChannelData(0);
-    for (var i = 0; i < dati.length; i++) dati[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / dati.length, 1.7);
-    var rumore = ctx.createBufferSource(); rumore.buffer = buffer;
-    var filtro = ctx.createBiquadFilter(); filtro.type = 'lowpass';
-    filtro.frequency.setValueAtTime(950, t0);
-    filtro.frequency.exponentialRampToValueAtTime(75, t0 + durata);
-    var gainRumore = ctx.createGain();
-    gainRumore.gain.setValueAtTime(volume || 0.16, t0);
-    gainRumore.gain.exponentialRampToValueAtTime(0.001, t0 + durata);
-    rumore.connect(filtro); filtro.connect(gainRumore); gainRumore.connect(ctx.destination);
-    rumore.start(t0); rumore.stop(t0 + durata + 0.05);
-    var sub = ctx.createOscillator(), gainSub = ctx.createGain();
-    sub.type = 'sine';
-    sub.frequency.setValueAtTime(95, t0);
-    sub.frequency.exponentialRampToValueAtTime(34, t0 + 0.55);
-    gainSub.gain.setValueAtTime((volume || 0.16) * 1.15, t0);
-    gainSub.gain.exponentialRampToValueAtTime(0.001, t0 + 0.6);
-    sub.connect(gainSub); gainSub.connect(ctx.destination);
-    sub.start(t0); sub.stop(t0 + 0.65);
-  } catch (e) {}
-}
-function suonoEsplosioneSuper() { boomSuper(0, 0.16); boomSuper(0.18, 0.07); }
+var superUltimaPulizia = 0;
 function branoDaSongId(songId) {
   for (var i = 0; i < brani.length; i++) if (idDi(brani[i]) === songId) return brani[i];
   return null;
@@ -677,7 +623,6 @@ function mostraSuperVoto(songId) {
     }
   }
   overlay.hidden = false;
-  suonoEsplosioneSuper();
   setTimeout(function () {
     overlay.hidden = true; overlay.innerHTML = '';
     superMostrando = false; prossimoSuperVoto();
@@ -725,15 +670,6 @@ function inviaSuperVoto(songId) {
     pulisciVotiLiveVecchi();
   } catch (e) {}
 }
-var superSuonoBtn = document.getElementById('superSuono');
-if (superSuonoBtn) superSuonoBtn.addEventListener('click', function () {
-  superSuonoOn = !superSuonoOn;
-  try { localStorage.setItem('qlvSuperSuono', superSuonoOn ? '1' : '0'); } catch (e) {}
-  aggiornaSuperSuonoUI();
-  if (superSuonoOn) { sbloccaSuperAudio(); boomSuper(0, 0.08); }
-});
-aggiornaSuperSuonoUI();
-
 function aggiornaRighe() {
   righe.forEach(function (r, n) {
     var on = n === libero, v = mieVoti[idDi(brani[n])];
