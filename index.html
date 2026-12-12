@@ -588,7 +588,49 @@ aggiornaReazioniUI();
 // Evento anonimo voti-live/{id} = {songId, ts}. Titolo/autore ricavati solo
 // dalla playlist locale via songId: nessun nome utente, nessun testo libero.
 var superCoda = [], superMostrando = false, superVisti = {}, superAvviata = false;
-var superUltimaPulizia = 0;
+var superUltimaPulizia = 0, superAudioCtx = null, superAudioSbloccato = false;
+
+function sbloccaSuperAudio() {
+  if (superAudioSbloccato) return;
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!superAudioCtx) superAudioCtx = new AC();
+    if (superAudioCtx.state === 'suspended') superAudioCtx.resume();
+    superAudioSbloccato = true;
+  } catch (e) {}
+}
+['pointerdown','keydown','touchstart'].forEach(function (ev) {
+  window.addEventListener(ev, sbloccaSuperAudio, { passive: true });
+});
+function boomSuper(ritardo, volume) {
+  if (!superAudioSbloccato || !superAudioCtx) return;
+  try {
+    var ctx = superAudioCtx, t0 = ctx.currentTime + (ritardo || 0);
+    if (ctx.state === 'suspended') ctx.resume();
+    var durata = 0.75, buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * durata), ctx.sampleRate);
+    var dati = buffer.getChannelData(0);
+    for (var i = 0; i < dati.length; i++) dati[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / dati.length, 1.7);
+    var rumore = ctx.createBufferSource(); rumore.buffer = buffer;
+    var filtro = ctx.createBiquadFilter(); filtro.type = 'lowpass';
+    filtro.frequency.setValueAtTime(950, t0);
+    filtro.frequency.exponentialRampToValueAtTime(75, t0 + durata);
+    var gainRumore = ctx.createGain();
+    gainRumore.gain.setValueAtTime(volume || 0.16, t0);
+    gainRumore.gain.exponentialRampToValueAtTime(0.001, t0 + durata);
+    rumore.connect(filtro); filtro.connect(gainRumore); gainRumore.connect(ctx.destination);
+    rumore.start(t0); rumore.stop(t0 + durata + 0.05);
+    var sub = ctx.createOscillator(), gainSub = ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(95, t0);
+    sub.frequency.exponentialRampToValueAtTime(34, t0 + 0.55);
+    gainSub.gain.setValueAtTime((volume || 0.16) * 1.15, t0);
+    gainSub.gain.exponentialRampToValueAtTime(0.001, t0 + 0.6);
+    sub.connect(gainSub); gainSub.connect(ctx.destination);
+    sub.start(t0); sub.stop(t0 + 0.65);
+  } catch (e) {}
+}
+function suonoEsplosioneSuper() { boomSuper(0, 0.16); boomSuper(0.18, 0.07); }
 function branoDaSongId(songId) {
   for (var i = 0; i < brani.length; i++) if (idDi(brani[i]) === songId) return brani[i];
   return null;
@@ -623,6 +665,7 @@ function mostraSuperVoto(songId) {
     }
   }
   overlay.hidden = false;
+  suonoEsplosioneSuper();
   setTimeout(function () {
     overlay.hidden = true; overlay.innerHTML = '';
     superMostrando = false; prossimoSuperVoto();
