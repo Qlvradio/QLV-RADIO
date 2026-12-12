@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="QLV RADIO">
+<meta name="description" content="QLV RADIO - La radio dei Veronesi par i veneti. Ascolta, cerca e vota le canzoni in dialetto veronese.">
 <title>QLV RADIO - La radio dei Veronesi par i veneti</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,13 +23,13 @@
     --notte:#07225C;
     --blu:#0E3585;
     --chiaro:#F4F7FF;
-    --tenue:#B4C6F2;
+    --tenue:#C9D7FA;
     --display:"Barlow Condensed","Arial Narrow",Impact,sans-serif;
     --testo:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
   }
   [hidden] { display:none !important; }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--notte); color:var(--chiaro); font-family:var(--testo); font-size:1.05rem; line-height:1.5; text-align:center; overflow-x:hidden; }
+  body { margin:0; background:linear-gradient(160deg,#061A4A,#07225C 45%,#0E3585 80%,#061A4A); background-size:220% 220%; animation:sfondo 16s ease infinite; color:var(--chiaro); font-family:var(--testo); font-size:1.05rem; line-height:1.5; text-align:center; overflow-x:hidden; }
 
   .testata { position:relative; background:var(--giallo); color:var(--notte); padding:42px 16px 18px; }
   h1 { margin:0; font-family:var(--display); font-weight:800; font-size:clamp(2.8rem,13.5vw,4.6rem); line-height:.9; letter-spacing:.01em; white-space:nowrap; text-shadow:3px 3px 0 rgba(14,53,133,.28); }
@@ -43,7 +44,15 @@
   #stato::before { content:""; display:inline-block; width:9px; height:9px; margin-right:9px; border-radius:50%; background:#6F86C4; }
   .on #stato::before { background:var(--giallo); animation:pulsa 1.4s ease-in-out infinite; }
   #titolo { margin-top:2px; min-height:1.15em; font-family:var(--display); font-weight:700; font-size:clamp(1.6rem,7vw,2.2rem); line-height:1.1; overflow-wrap:anywhere; }
+  #autore { min-height:1.4em; margin-top:2px; color:var(--giallo); font-weight:700; font-size:1.08rem; line-height:1.35; overflow-wrap:anywhere; }
+  #autore:empty { min-height:0; margin-top:0; }
 
+  #prossima { min-height:1.4em; margin-top:4px; color:var(--tenue); font-weight:600; overflow-wrap:anywhere; }
+  #prossima:empty { min-height:0; }
+  .eq { display:flex; align-items:flex-end; justify-content:center; gap:5px; height:26px; margin:14px auto 0; }
+  .eq i { width:7px; height:6px; border-radius:99px; background:var(--giallo); }
+  .on .eq i { animation:eq .72s ease-in-out infinite; }
+  .eq i:nth-child(2){animation-delay:.12s}.eq i:nth-child(3){animation-delay:.24s}.eq i:nth-child(4){animation-delay:.06s}.eq i:nth-child(5){animation-delay:.3s}
   .radio { position:relative; width:150px; height:150px; margin:34px auto 34px; }
   .radio i { position:absolute; inset:0; border:3px solid var(--giallo); border-radius:50%; opacity:0; animation:onda 3.6s ease-out infinite; pointer-events:none; }
   .radio i:nth-child(2) { animation-delay:-1.2s; }
@@ -53,12 +62,17 @@
   .on .radio i:nth-child(3) { animation-delay:-1.47s; }
   .radio:has(button:disabled) i { animation:none; }
 
-  #play { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; width:100%; height:100%; padding:0; border:0; border-radius:50%; background:var(--giallo); color:var(--notte); font-family:var(--display); font-weight:800; font-size:1.5rem; line-height:1; letter-spacing:.02em; white-space:nowrap; cursor:pointer; box-shadow:0 7px 0 var(--giallo2), 0 14px 24px rgba(0,0,0,.35); transition:transform .12s, box-shadow .12s; }
+  .radio::after { content:""; position:absolute; inset:-13px; border:3px dashed rgba(255,209,0,.75); border-radius:50%; pointer-events:none; }
+  .on .radio::after { animation:gira 7s linear infinite; }
+  #play { position:relative; overflow:hidden; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; width:100%; height:100%; padding:0; border:0; border-radius:50%; background:var(--giallo); color:var(--notte); font-family:var(--display); font-weight:800; font-size:1.5rem; line-height:1; letter-spacing:.02em; white-space:nowrap; cursor:pointer; box-shadow:0 7px 0 var(--giallo2), 0 14px 24px rgba(0,0,0,.35); transition:transform .12s, box-shadow .12s; }
   #play::before { content:""; width:0; height:0; border-left:19px solid var(--notte); border-top:12px solid transparent; border-bottom:12px solid transparent; margin-left:6px; }
   #play.on::before { width:18px; height:18px; margin:0; border:0; background:var(--notte); border-radius:3px; }
   #play:active:not(:disabled) { transform:translateY(5px); box-shadow:0 4px 0 var(--giallo2), 0 8px 16px rgba(0,0,0,.35); }
   #play:disabled { opacity:.55; cursor:default; }
   #play:focus-visible { outline:3px solid var(--chiaro); outline-offset:4px; }
+  #play:not(:disabled) { animation:anello 2s ease-out infinite; }
+  #play::after { content:""; position:absolute; top:0; bottom:0; width:42%; background:rgba(255,255,255,.45); transform:translateX(-160%) skewX(-18deg); pointer-events:none; }
+  #play:not(:disabled)::after { animation:luce 3s ease infinite; }
 
   #cont { margin-top:-12px; font-weight:600; color:var(--giallo); }
 
@@ -73,19 +87,31 @@
   .canzoni details[open] summary .chev { transform:rotate(-135deg); margin-bottom:-4px; }
   .canzoni summary::-webkit-details-marker { display:none; }
   .canzoni summary:focus-visible { outline:3px solid var(--chiaro); outline-offset:4px; }
+  .strumenti { margin:16px 0 4px; }
+  #cerca { width:100%; padding:14px 16px; border:2px solid #35579A; border-radius:999px; background:#fff; color:var(--notte); font-family:var(--testo); font-size:1.05rem; }
+  #cerca:focus-visible { outline:3px solid var(--giallo); outline-offset:3px; }
+  .filtri { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .filtri button { padding:9px 14px; border:2px solid var(--giallo); border-radius:999px; background:transparent; color:var(--chiaro); font-family:var(--testo); font-weight:700; font-size:.95rem; cursor:pointer; }
+  .filtri button[aria-pressed="true"] { background:var(--giallo); color:var(--notte); }
+  #nessunRisultato { color:var(--tenue); font-weight:600; text-align:center; }
   #elenco { list-style:none; margin:16px 0 0; padding:0; }
-  #elenco li { display:flex; align-items:flex-start; gap:14px; padding:10px 4px; border-bottom:1px solid rgba(180,198,242,.25); }
+  #elenco li { display:flex; align-items:flex-start; gap:14px; padding:14px; margin:0 0 12px; border:1px solid rgba(180,198,242,.45); border-radius:16px; background:rgba(14,53,133,.72); animation:entra .45s ease both; animation-delay:var(--d,0ms); transition:transform .2s ease,border-color .2s ease; }
+  #elenco li:hover { transform:translateY(-2px); border-color:var(--giallo); }
   #elenco .pos { flex:none; display:flex; justify-content:center; width:48px; }
   #elenco .num { display:grid; place-items:center; width:38px; height:38px; border-radius:50%; background:rgba(180,198,242,.18); font-family:var(--display); font-weight:800; font-size:1.3rem; }
   #elenco li.top1 .num { width:48px; height:48px; background:var(--giallo); color:var(--notte); font-size:1.7rem; }
   #elenco li.top2 .num { width:44px; height:44px; background:var(--chiaro); color:var(--notte); font-size:1.5rem; }
-  #elenco li.top1 .nome { font-size:1.25rem; font-weight:700; }
-  #elenco li.top2 .nome { font-size:1.12rem; font-weight:600; }
+  #elenco li.top1 .nome { font-size:1.35rem; font-weight:800; color:var(--giallo); }
+  #elenco li.top2 .nome { font-size:1.25rem; font-weight:800; }
   #elenco .corpo { flex:1; min-width:0; }
-  #elenco .nome { display:block; font-weight:500; overflow-wrap:anywhere; }
-  #elenco .azioni { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:9px; }
-  #elenco .conta { margin-right:auto; font-weight:600; color:var(--tenue); font-size:.95rem; }
-  #elenco button { padding:8px 16px; border:2px solid var(--giallo); border-radius:8px; background:transparent; color:var(--giallo); font-family:var(--testo); font-weight:600; font-size:.95rem; cursor:pointer; }
+  #elenco .nome { display:block; color:#fff; font-size:1.18rem; font-weight:700; line-height:1.3; white-space:normal; overflow-wrap:anywhere; word-break:break-word; }
+  #elenco .autore { display:block; margin-top:3px; color:var(--tenue); font-size:1.02rem; font-weight:600; line-height:1.35; white-space:normal; overflow-wrap:anywhere; word-break:break-word; }
+  #elenco li.attiva .autore { color:var(--giallo); }
+  #elenco .azioni { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  #elenco .conta { grid-column:1 / -1; font-weight:700; color:var(--tenue); font-size:1rem; }
+  #elenco button { min-height:50px; padding:12px 14px; border:2px solid var(--giallo); border-radius:999px; background:transparent; color:var(--giallo); font-family:var(--testo); font-weight:800; font-size:1.05rem; cursor:pointer; }
+  #elenco button.ascolta { border-color:#fff; color:#fff; }
+  #elenco button.vota { background:rgba(255,209,0,.12); }
   #elenco button.fatto { background:var(--giallo); color:var(--notte); }
   #elenco button:focus-visible { outline:3px solid var(--chiaro); outline-offset:3px; }
   #elenco li.attiva .nome { color:var(--giallo); }
@@ -111,10 +137,16 @@
   @keyframes scorri { from { background-position:0 top; } to { background-position:36px top; } }
   @keyframes onda { 0% { transform:scale(1); opacity:.6; } 100% { transform:scale(1.8); opacity:0; } }
   @keyframes pulsa { 50% { opacity:.35; } }
+  @keyframes sfondo { 0%,100% { background-position:0% 50%; } 50% { background-position:100% 50%; } }
+  @keyframes eq { 0%,100% { height:6px; } 50% { height:24px; } }
+  @keyframes gira { to { transform:rotate(360deg); } }
+  @keyframes entra { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes anello { 0% { box-shadow:0 7px 0 var(--giallo2),0 0 0 0 rgba(255,209,0,.55); } 100% { box-shadow:0 7px 0 var(--giallo2),0 0 0 18px rgba(255,209,0,0); } }
+  @keyframes luce { 0%,55% { transform:translateX(-160%) skewX(-18deg); } 85%,100% { transform:translateX(280%) skewX(-18deg); } }
   @media (prefers-reduced-motion:reduce) {
     .radio i { animation:none !important; }
     .suona .l, .suona .slogan, .suona .arcate { animation:none; }
-    .on #stato::before { animation:none; }
+    .on #stato::before, body, .on .eq i, .on .radio::after, #play:not(:disabled), #play:not(:disabled)::after, #elenco li { animation:none !important; }
   }
 </style>
 </head>
@@ -130,6 +162,9 @@
 <div class="in">
     <div id="stato" role="status">Caricamento...</div>
     <div id="titolo" aria-live="polite"></div>
+    <div id="autore"></div>
+    <div id="prossima"></div>
+    <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <audio id="a"></audio>
     <div class="radio">
       <i></i><i></i><i></i>
@@ -147,6 +182,15 @@
         <span class="tx"><b id="titoloElenco">Classifica</b><small id="sotto">Vota le tue preferite</small></span>
         <span class="chev" aria-hidden="true"></span>
       </summary>
+      <div class="strumenti">
+        <label class="sr" for="cerca" hidden>Cerca titolo o autore</label>
+        <input id="cerca" type="search" placeholder="Cerca titolo o autore…" autocomplete="off">
+        <div class="filtri" role="group" aria-label="Filtri classifica">
+          <button type="button" id="fTutte" aria-pressed="true">Tutte</button>
+          <button type="button" id="fMie" aria-pressed="false">Votate da me</button>
+        </div>
+        <p id="nessunRisultato" hidden>Nessuna canzone trovata. Prova un altro nome.</p>
+      </div>
       <ul id="elenco"></ul>
     </details>
   </section>
@@ -171,7 +215,7 @@ var EPOCH = Date.UTC(2026, 9, 30) / 1000;
 var OGNI = 2;
 
 var a = document.getElementById('a');
-var stato = document.getElementById('stato'), titolo = document.getElementById('titolo');
+var stato = document.getElementById('stato'), titolo = document.getElementById('titolo'), autoreEl = document.getElementById('autore');
 var btn = document.getElementById('play'), pannello = document.getElementById('pannello');
 var brani = [], durate = [], spot = [], durSpot = [], attivo = false;
 
@@ -183,17 +227,22 @@ var righe = [], libero = -1, voti = {}, mieVoti = {}, seguendo = false;
 try { mieVoti = JSON.parse(localStorage.getItem('qlvVoti') || '{}') || {}; } catch (e) { mieVoti = {}; }
 
 function idDi(b) { return b.file.replace(/\.[^.\/]*$/, '').toLowerCase().replace(/[^a-z0-9_-]/g, '_'); }
+// Autore facoltativo in playlist.json: { "titolo": "...", "autore": "...", "file": "..." }.
+// Se manca o e' vuoto, non si mostra nessuna riga autore e non si inventa nulla.
+function autoreDi(b) { return b && typeof b.autore === 'string' ? b.autore.trim() : ''; }
+function nomeCompleto(b) { var au = autoreDi(b); return b.titolo + (au ? ' di ' + au : ''); }
+function etichetta(b) { var au = autoreDi(b); return b.titolo + (au ? ' — ' + au : ''); }
 
 function aggiornaRighe() {
   righe.forEach(function (r, n) {
     var on = n === libero, v = mieVoti[idDi(brani[n])];
     r.li.classList.toggle('attiva', on);
     r.bt.textContent = on ? 'Ferma' : 'Ascolta';
-    r.bt.setAttribute('aria-label', (on ? 'Ferma ' : 'Ascolta ') + brani[n].titolo);
+    r.bt.setAttribute('aria-label', (on ? 'Ferma ' : 'Ascolta ') + nomeCompleto(brani[n]));
     r.vb.textContent = v ? 'Votata' : 'Vota';
     r.vb.classList.toggle('fatto', !!v);
     r.vb.setAttribute('aria-pressed', v ? 'true' : 'false');
-    r.vb.setAttribute('aria-label', (v ? 'Togli il voto a ' : 'Vota ') + brani[n].titolo);
+    r.vb.setAttribute('aria-label', (v ? 'Togli il voto a ' : 'Vota ') + nomeCompleto(brani[n]));
   });
 }
 function ordina() {
@@ -249,29 +298,31 @@ function ascoltaLibero(n) {
   a.src = brani[n].file;
   a.play().catch(function () {});
   pannello.classList.add('on');
-  msg('Ascolto libero', brani[n].titolo);
+  msg('Ascolto libero', brani[n].titolo, autoreDi(brani[n]));
   aggiornaRighe();
 }
 function riempi() {
   var ul = document.getElementById('elenco');
   ul.innerHTML = ''; righe = [];
   brani.forEach(function (b, n) {
-    var li = document.createElement('li');
+    var li = document.createElement('li'); li.style.setProperty('--d', Math.min(n,12)*55 + 'ms'); li.addEventListener('animationend', function () { li.style.animation = 'none'; });
     var pos = document.createElement('span'); pos.className = 'pos';
     var num = document.createElement('span'); num.className = 'num'; num.textContent = n + 1; pos.appendChild(num);
     var corpo = document.createElement('div'); corpo.className = 'corpo';
     var nome = document.createElement('span'); nome.className = 'nome'; nome.textContent = b.titolo;
+    var au = autoreDi(b), autore = null;
+    if (au) { autore = document.createElement('span'); autore.className = 'autore'; autore.textContent = au; }
     var az = document.createElement('div'); az.className = 'azioni';
     var conta = document.createElement('span'); conta.className = 'conta'; conta.hidden = !db;
-    var bt = document.createElement('button'); bt.type = 'button';
+    var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'ascolta';
     bt.onclick = function () { ascoltaLibero(n); };
-    var vb = document.createElement('button'); vb.type = 'button'; vb.hidden = !db;
+    var vb = document.createElement('button'); vb.type = 'button'; vb.className = 'vota'; vb.hidden = !db;
     vb.onclick = function () { vota(n); };
     az.appendChild(conta); az.appendChild(bt); az.appendChild(vb);
-    corpo.appendChild(nome); corpo.appendChild(az);
+    corpo.appendChild(nome); if (autore) corpo.appendChild(autore); corpo.appendChild(az);
     li.appendChild(pos); li.appendChild(corpo);
     ul.appendChild(li);
-    righe.push({ li: li, pos: num, conta: conta, bt: bt, vb: vb });
+    righe.push({ li: li, pos: num, conta: conta, bt: bt, vb: vb, nome: nome, autore: autore });
   });
   ordina(); aggiornaRighe();
   document.getElementById('titoloElenco').textContent = db ? 'Classifica' : 'Le canzoni';
@@ -282,7 +333,7 @@ function riempi() {
   if (det.open) seguiVoti();
 }
 
-function msg(s, t) { stato.textContent = s; titolo.textContent = t || ''; }
+function msg(s, t, autore) { stato.textContent = s; titolo.textContent = t || ''; if (autoreEl) autoreEl.textContent = autore || ''; var pr=document.getElementById('prossima'); if (pr) pr.textContent=''; }
 
 function avviaContatore() {
   if (!DATABASE_URL || typeof firebase === 'undefined') return;
@@ -354,7 +405,7 @@ function trova() {
       }
     }
     for (var k = 0; k < seq.length; k++) {
-      if (s < seq[k].d) return { sp: seq[k].sp, idx: seq[k].idx, t: s };
+      if (s < seq[k].d) return { sp: seq[k].sp, idx: seq[k].idx, t: s, dopo: seq[k+1] || null };
       s -= seq[k].d;
     }
     prev = ord[N - 1]; L++;
@@ -365,7 +416,8 @@ function sincronizza() {
   var el = p.sp ? spot[p.idx] : brani[p.idx];
   a.src = el.file;
   a.onloadedmetadata = function () { a.currentTime = p.t; a.play().catch(function () {}); };
-  msg(p.sp ? 'Pubblicità' : 'In onda ora', p.sp ? 'Pausa pubblicitaria' : el.titolo);
+  msg(p.sp ? 'Pubblicità' : 'In onda ora', p.sp ? 'Pausa pubblicitaria' : el.titolo, p.sp ? '' : autoreDi(el));
+  if (p.dopo && !p.dopo.sp) document.getElementById('prossima').textContent = 'Prossima: ' + etichetta(brani[p.dopo.idx]);
 }
 a.onended = function () {
   if (attivo) { sincronizza(); return; }
@@ -433,6 +485,23 @@ chip.onclick = function () {
   mostraGuida();
 };
 document.getElementById('guidaChiudi').onclick = function () { if (guida.close) guida.close(); else guida.removeAttribute('open'); };
+
+// Ricerca e filtro: nascondono solo le righe, non toccano voti, ordine o player.
+var soloMie = false;
+function applicaFiltro() {
+  var q = (document.getElementById('cerca').value || '').trim().toLowerCase(), visibili = 0;
+  righe.forEach(function (r, n) {
+    var cercaIn = (brani[n].titolo + ' ' + autoreDi(brani[n])).toLowerCase();
+    var ok = cercaIn.indexOf(q) > -1 && (!soloMie || !!mieVoti[idDi(brani[n])]);
+    r.li.hidden = !ok; if (ok) visibili++;
+  });
+  document.getElementById('nessunRisultato').hidden = visibili > 0 || !righe.length;
+  document.getElementById('fTutte').setAttribute('aria-pressed', soloMie ? 'false' : 'true');
+  document.getElementById('fMie').setAttribute('aria-pressed', soloMie ? 'true' : 'false');
+}
+document.getElementById('cerca').addEventListener('input', applicaFiltro);
+document.getElementById('fTutte').onclick = function () { soloMie = false; applicaFiltro(); };
+document.getElementById('fMie').onclick = function () { soloMie = true; applicaFiltro(); };
 
 // Il titolo si muove quando la musica suona (radio o canzone dalla classifica)
 new MutationObserver(function () {

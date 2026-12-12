@@ -1,42 +1,187 @@
 [
-  { "titolo": "Rap", "file": "Rap.mp3" },
-  { "titolo": "Tempo", "file": "tempocul1.mp3" },
-  { "titolo": "La Gigiótta", "file": "lagigiotta.mp3" }, 
-  { "titolo": "Bei l'asé", "file": "magrebo.mp3" },
-  { "titolo": "Impraticabile", "file": "impraticabile.mp3"},
-  { "titolo": "Tutù mussetta", "file": "tutu.mp3" }, 
-  { "titolo": "Pearà", "file": "pearà.mp3"}, 
-  { "titolo": "BAM BAM ", "file": "meteoverona.mp3"}, 
-  { "titolo": "Rosario", "file": "rosario.mp3"}, 
-  { "titolo": "Piuttosto", "file": "piutosto.mp3"}, 
-  { "titolo": "Pan e Vin", "file": "panvin.mp3"}, 
-  { "titolo": "Centro", "file": "centro.mp3"}, 
-  { "titolo": "Dalla bassa", "file": "dallabassa.mp3"}, 
-  { "titolo": "Bici", "file" :"bici.mp3"},
-  { "titolo": "Alta e bassa", "file" : "altibassi.mp3"}, 
-  { "titolo": "Tasi", "file": "Tasi.mp3"}, 
-  { "titolo": "Pippoli", "file": "pippoli.mp3"}, 
-  { "titolo": "A Casa dei altri", "file" : "casaaltri.mp3"}, 
-  { "titolo": "Limon", "file": "limon.mp3"}, 
-  { "titolo": "Abuso", "file": "Abuso.mp3"}, 
-  { "titolo": "Nadal", "file": "nadal.mp3"}, 
-  { "titolo": "Vache", "file": "vache.mp3"}, 
-  { "titolo": "Gatto", "file": "vicensa.mp3"}, 
-  { "titolo": "Bum Cha", "file": "bum.mp3"}, 
-  { "titolo": "Castagne", "file":"castagne.mp3"}, 
-  { "titolo": "Donne sassi bissi", "file": "donnesassi.mp3"}, 
-  { "titolo": "Su e zo", "file" : "suezo.mp3"}, 
-  { "titolo": "Agnél", "file" : "agnel.mp3"}, 
-  { "titolo": "Paga ben", "file" : "pagaben.mp3"}, 
-  { "titolo": "El mólo e El mostro", "file" : "molomostro.mp3"}, 
-  { "titolo": "Spizza", "file" : "spizza.mp3"}, 
-  { "titolo": "Sgionfo", "file": "sgionfo.mp3"}, 
-  { "titolo": "Ultimo", "file": "ultimo.mp3"}, 
-  { "titolo": "Ale bombe del canon", "file": "bombe.mp3"}, 
-  { "titolo": "Pim Pum Pam", "file": "pimpumpam.mp3"}, 
-  { "titolo": "Michelasso", "file": "michelasso.mp3"}, 
-  { "titolo": "Fredo, giàsso, nebbia... ", "file": "Fredo.mp3"} 
+  {
+    "titolo": "Rap",
+    "autore": "Zeméi Precisi",
+    "file": "Rap.mp3"
+  },
+  {
+    "titolo": "Tempo",
+    "autore": "Ledi Elle",
+    "file": "tempocul1.mp3"
+  },
+  {
+    "titolo": "La Gigiótta",
+    "autore": "Vangaboys",
+    "file": "lagigiotta.mp3"
+  },
+  {
+    "titolo": "Bei l'asé",
+    "autore": "Gabry PontePossaro",
+    "file": "magrebo.mp3"
+  },
+  {
+    "titolo": "Filovia",
+    "autore": "Duo Peldocca",
+    "file": "impraticabile.mp3"
+  },
+  {
+    "titolo": "Tutù mussetta",
+    "autore": "La Maternas",
+    "file": "tutu.mp3"
+  },
+  {
+    "titolo": "Pearà",
+    "autore": "Bianchi per caso",
+    "file": "pearà.mp3"
+  },
+  {
+    "titolo": "Bam Bam",
+    "autore": "Fred de Garda",
+    "file": "meteoverona.mp3"
+  },
+  {
+    "titolo": "Rosario",
+    "autore": "The Scólors",
+    "file": "rosario.mp3"
+  },
+  {
+    "titolo": "Piuttosto",
+    "autore": "Bed Gianny",
+    "file": "piutosto.mp3"
+  },
+  {
+    "titolo": "Pan e Vin",
+    "autore": "Iódel casso",
+    "file": "panvin.mp3"
+  },
+  {
+    "titolo": "Centro",
+    "autore": "Borgo Trento's Boys",
+    "file": "centro.mp3"
+  },
+  {
+    "titolo": "Dalla bassa",
+    "autore": "Bassa Boys",
+    "file": "dallabassa.mp3"
+  },
+  {
+    "titolo": "Bici",
+    "autore": "DJ Fanu",
+    "file": "bici.mp3"
+  },
+  {
+    "titolo": "Alta e bassa",
+    "autore": "Catullos Prodascion",
+    "file": "altibassi.mp3"
+  },
+  {
+    "titolo": "Tàsi",
+    "autore": "Sambo Saund",
+    "file": "Tasi.mp3"
+  },
+  {
+    "titolo": "Pippoli",
+    "autore": "Lessinias Style",
+    "file": "pippoli.mp3"
+  },
+  {
+    "titolo": "A casa dei altri",
+    "autore": "Toto Colpugno",
+    "file": "casaaltri.mp3"
+  },
+  {
+    "titolo": "Limon",
+    "autore": "Golosangels",
+    "file": "limon.mp3"
+  },
+  {
+    "titolo": "Abuso",
+    "autore": "Borgo Venessia Angels",
+    "file": "Abuso.mp3"
+  },
+  {
+    "titolo": "Nadàl",
+    "autore": "Valés group",
+    "file": "nadal.mp3"
+  },
+  {
+    "titolo": "Vàche",
+    "autore": "Lessinias Style",
+    "file": "vache.mp3"
+  },
+  {
+    "titolo": "Gatto",
+    "autore": "Vicénsa Style",
+    "file": "vicensa.mp3"
+  },
+  {
+    "titolo": "Bum Cha",
+    "autore": "Veronettas",
+    "file": "bum.mp3"
+  },
+  {
+    "titolo": "Castagne",
+    "autore": "Scorezona",
+    "file": "castagne.mp3"
+  },
+  {
+    "titolo": "Donne sassi bissi",
+    "autore": "Il cattivo",
+    "file": "donnesassi.mp3"
+  },
+  {
+    "titolo": "Su e zo",
+    "autore": "Garda leiks",
+    "file": "suezo.mp3"
+  },
+  {
+    "titolo": "Agnél",
+    "autore": "Gabry PontePossaro",
+    "file": "agnel.mp3"
+  },
+  {
+    "titolo": "Paga ben",
+    "autore": "Diggéi Smarsix",
+    "file": "pagaben.mp3"
+  },
+  {
+    "titolo": "El mólo e El mostro",
+    "autore": "Fred de Garda",
+    "file": "molomostro.mp3"
+  },
+  {
+    "titolo": "Spizza",
+    "autore": "Diggéi Smarsix feat. Annaslisa",
+    "file": "spizza.mp3"
+  },
+  {
+    "titolo": "Sgionfo",
+    "autore": "Borgo Venetian Group",
+    "file": "sgionfo.mp3"
+  },
+  {
+    "titolo": "Ultimo",
+    "autore": "Bed Gianny",
+    "file": "ultimo.mp3"
+  },
+  {
+    "titolo": "Ale bombe del canón",
+    "autore": "Borgo Roma gang",
+    "file": "bombe.mp3"
+  },
+  {
+    "titolo": "Pim pum pam",
+    "autore": "Valpo diggej",
+    "file": "pimpumpam.mp3"
+  },
+  {
+    "titolo": "Michelàsso",
+    "autore": "Ace of bassa",
+    "file": "michelasso.mp3"
+  },
+  {
+    "titolo": "Fredo, giàsso, nebbia..",
+    "autore": "Moxicani",
+    "file": "Fredo.mp3"
+  }
 ]
-
-
-
