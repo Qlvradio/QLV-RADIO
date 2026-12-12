@@ -116,6 +116,34 @@
   #elenco button:focus-visible { outline:3px solid var(--chiaro); outline-offset:3px; }
   #elenco li.attiva .nome { color:var(--giallo); }
 
+
+  /* Reazioni live: tre pulsanti grandi, emoji volanti ai lati. */
+  .stage { position:relative; }
+  #reazioni { max-width:520px; margin:16px auto 2px; }
+  #reazioniTitolo { margin:0 0 9px; color:var(--tenue); font-weight:700; font-size:.98rem; }
+  .reazioniBottoni { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
+  .reazione { min-height:68px; padding:8px 4px 7px; border:2px solid rgba(255,209,0,.85); border-radius:16px; background:rgba(7,34,92,.72); color:#fff; font-family:var(--testo); cursor:pointer; box-shadow:0 4px 0 rgba(179,143,0,.75); transition:transform .12s,opacity .12s,background .12s; }
+  .reazione:active:not(:disabled) { transform:translateY(3px) scale(.98); background:rgba(255,209,0,.22); }
+  .reazione:disabled { opacity:.42; cursor:default; box-shadow:none; }
+  .reazione:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+  .reazione .emoji { display:block; font-size:1.55rem; line-height:1.05; }
+  .reazione .nomeReazione { display:block; margin-top:2px; font-weight:800; font-size:.98rem; line-height:1.1; }
+  .reazione .contaReazione { display:block; margin-top:2px; color:var(--giallo); font-weight:800; font-size:.9rem; line-height:1.1; }
+  #reazioniStato { min-height:1.35em; margin:7px 0 0; color:var(--tenue); font-size:.88rem; font-weight:600; }
+  #reazioniStato:empty { min-height:0; }
+  #emojiVolanti { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:3; }
+  .emojiVolante { position:absolute; bottom:18px; font-size:2rem; line-height:1; opacity:0; animation:volaReazione 2.4s ease-out forwards; filter:drop-shadow(0 3px 5px rgba(0,0,0,.35)); }
+  @keyframes volaReazione {
+    0% { transform:translate3d(0,0,0) scale(.75) rotate(-6deg); opacity:0; }
+    12% { opacity:1; }
+    55% { transform:translate3d(var(--dx,18px),-150px,0) scale(1.12) rotate(7deg); opacity:1; }
+    100% { transform:translate3d(calc(var(--dx,18px) * -0.4),-285px,0) scale(1.28) rotate(-5deg); opacity:0; }
+  }
+  @media (max-width:380px) {
+    .reazioniBottoni { gap:6px; }
+    .reazione .nomeReazione { font-size:.9rem; }
+  }
+
   footer { max-width:520px; margin:0 auto; padding:34px 20px 36px; font-size:.75rem; line-height:1.5; color:var(--tenue); }
   footer p { margin:0 0 6px; }
 
@@ -147,6 +175,7 @@
     .radio i { animation:none !important; }
     .suona .l, .suona .slogan, .suona .arcate { animation:none; }
     .on #stato::before, body, .on .eq i, .on .radio::after, #play:not(:disabled), #play:not(:disabled)::after, #elenco li { animation:none !important; }
+    .emojiVolante { animation:none !important; display:none !important; }
   }
 </style>
 </head>
@@ -164,6 +193,29 @@
     <div id="titolo" aria-live="polite"></div>
     <div id="autore"></div>
     <div id="prossima"></div>
+
+    <div id="reazioni" aria-label="Reazioni live alla canzone">
+      <p id="reazioniTitolo">Come la senti?</p>
+      <div class="reazioniBottoni">
+        <button class="reazione" type="button" data-reazione="cuore" disabled aria-label="Me piase">
+          <span class="emoji" aria-hidden="true">❤️</span>
+          <span class="nomeReazione">Me piase</span>
+          <span class="contaReazione" data-conta="cuore">0</span>
+        </button>
+        <button class="reazione" type="button" data-reazione="ridar" disabled aria-label="Che ridar">
+          <span class="emoji" aria-hidden="true">😂</span>
+          <span class="nomeReazione">Che ridar</span>
+          <span class="contaReazione" data-conta="ridar">0</span>
+        </button>
+        <button class="reazione" type="button" data-reazione="fogo" disabled aria-label="Da fogo">
+          <span class="emoji" aria-hidden="true">🔥</span>
+          <span class="nomeReazione">Da fogo</span>
+          <span class="contaReazione" data-conta="fogo">0</span>
+        </button>
+      </div>
+      <p id="reazioniStato" role="status"></p>
+    </div>
+    <div id="emojiVolanti" aria-hidden="true"></div>
     <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <audio id="a"></audio>
     <div class="radio">
@@ -366,6 +418,151 @@ a.addEventListener('timeupdate', function () {
 });
 aggiornaAzioniMedia();
 
+
+// ---------- Reazioni live ----------
+// Tre sole reazioni, separate dai voti classifica. Nessun nome, nessun testo libero.
+// Produzione: reazioni-totali/{songId}/{tipo} e reazioni-live/{id}.
+// Anteprima: impostare REAZIONI_ANTEPRIMA=true per usare i nodi -preview.
+var REAZIONI_ANTEPRIMA = false;
+var REAZIONI_TIPI = {
+  cuore: { emoji: '❤️', nome: 'Me piase' },
+  ridar: { emoji: '😂', nome: 'Che ridar' },
+  fogo: { emoji: '🔥', nome: 'Da fogo' }
+};
+var reazioneSongId = null, reazioneAttiva = false, reazioneTotali = {};
+var reazioneRefTotali = null, reazioneRefLive = null, reazioneLiveAvviata = false;
+var reazioneEventiVisti = {}, reazioneUltimoInvio = 0, reazioneInvii = [], reazioneBloccoFino = 0;
+var reazioneFirebaseOk = null, reazioneUltimaPulizia = 0;
+var reazioneRidotta = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+function nodoReazioniTotali() { return REAZIONI_ANTEPRIMA ? 'reazioni-preview-totali' : 'reazioni-totali'; }
+function nodoReazioniLive() { return REAZIONI_ANTEPRIMA ? 'reazioni-preview-live' : 'reazioni-live'; }
+function bottoniReazione() { return Array.prototype.slice.call(document.querySelectorAll('.reazione')); }
+function statoReazioni(testo) {
+  var el = document.getElementById('reazioniStato');
+  if (el) el.textContent = testo || '';
+}
+function aggiornaReazioniUI() {
+  bottoniReazione().forEach(function (b) {
+    var tipo = b.getAttribute('data-reazione');
+    b.disabled = !reazioneAttiva || !reazioneSongId;
+    var conta = b.querySelector('[data-conta]');
+    if (conta) conta.textContent = String(Math.max(0, Number(reazioneTotali[tipo]) || 0));
+  });
+  var titoloReazioni = document.getElementById('reazioniTitolo');
+  if (titoloReazioni) titoloReazioni.textContent = reazioneAttiva ? 'Come la senti?' : 'Reazioni live';
+}
+function animaReazione(tipo) {
+  if (reazioneRidotta || !REAZIONI_TIPI[tipo]) return;
+  var layer = document.getElementById('emojiVolanti');
+  if (!layer) return;
+  while (layer.children.length > 24) layer.removeChild(layer.firstChild);
+  var e = document.createElement('span');
+  e.className = 'emojiVolante';
+  e.textContent = REAZIONI_TIPI[tipo].emoji;
+  var latoSinistro = Math.random() < 0.5;
+  e.style.left = latoSinistro ? (4 + Math.random() * 13) + '%' : (82 + Math.random() * 13) + '%';
+  e.style.setProperty('--dx', (latoSinistro ? 1 : -1) * (12 + Math.random() * 28) + 'px');
+  e.style.fontSize = (1.7 + Math.random() * 0.9) + 'rem';
+  layer.appendChild(e);
+  setTimeout(function () { if (e.parentNode) e.parentNode.removeChild(e); }, 2500);
+}
+function segnaReazioniNonCollegate() {
+  if (reazioneFirebaseOk === false) return;
+  reazioneFirebaseOk = false;
+  statoReazioni('Reazioni live non collegate: la tua si vede qui.');
+}
+function pulisciReazioniVecchie() {
+  if (!db || Date.now() - reazioneUltimaPulizia < 60000) return;
+  reazioneUltimaPulizia = Date.now();
+  try {
+    db.ref(nodoReazioniLive()).orderByChild('ts').endAt(Date.now() - 120000).limitToFirst(20)
+      .once('value', function (snap) {
+        snap.forEach(function (child) { child.ref.remove().catch(function () {}); });
+      }, function () {});
+  } catch (e) {}
+}
+function avviaReazioniLive() {
+  if (!db || reazioneLiveAvviata) return;
+  reazioneLiveAvviata = true;
+  try {
+    reazioneRefLive = db.ref(nodoReazioniLive()).orderByChild('ts').limitToLast(30);
+    reazioneRefLive.on('child_added', function (snap) {
+      var ev = snap.val() || {};
+      if (reazioneEventiVisti[snap.key]) return;
+      reazioneEventiVisti[snap.key] = true;
+      if (!ev.ts || Date.now() - ev.ts > 15000) return;
+      if (reazioneAttiva && ev.songId === reazioneSongId && REAZIONI_TIPI[ev.tipo]) animaReazione(ev.tipo);
+    }, function () { segnaReazioniNonCollegate(); });
+  } catch (e) { segnaReazioniNonCollegate(); }
+}
+function seguiTotaliReazione() {
+  if (reazioneRefTotali) {
+    try { reazioneRefTotali.off(); } catch (e) {}
+    reazioneRefTotali = null;
+  }
+  reazioneTotali = {};
+  aggiornaReazioniUI();
+  if (!db || !reazioneSongId) return;
+  avviaReazioniLive();
+  try {
+    reazioneRefTotali = db.ref(nodoReazioniTotali() + '/' + reazioneSongId);
+    reazioneRefTotali.on('value', function (snap) {
+      reazioneTotali = snap.val() || {};
+      reazioneFirebaseOk = true;
+      if (reazioneAttiva) statoReazioni('');
+      aggiornaReazioniUI();
+    }, function () { segnaReazioniNonCollegate(); });
+  } catch (e) { segnaReazioniNonCollegate(); }
+}
+function impostaCanzoneReazione(songId, attiva) {
+  var cambiata = songId !== reazioneSongId;
+  reazioneSongId = songId || null;
+  reazioneAttiva = !!attiva && !!reazioneSongId;
+  if (cambiata) seguiTotaliReazione();
+  aggiornaReazioniUI();
+}
+function attivaReazioni(attiva) {
+  reazioneAttiva = !!attiva && !!reazioneSongId;
+  aggiornaReazioniUI();
+}
+function inviaReazione(tipo) {
+  if (!reazioneAttiva || !reazioneSongId || !REAZIONI_TIPI[tipo]) return;
+  var ora = Date.now();
+  reazioneInvii = reazioneInvii.filter(function (t) { return ora - t < 10000; });
+  if (ora < reazioneBloccoFino || ora - reazioneUltimoInvio < 350) {
+    statoReazioni('Pian pian, una alla volta 😄');
+    return;
+  }
+  if (reazioneInvii.length >= 12) {
+    reazioneBloccoFino = ora + 5000;
+    statoReazioni('Pausa un attimo, poi riprova.');
+    return;
+  }
+  reazioneUltimoInvio = ora;
+  reazioneInvii.push(ora);
+  animaReazione(tipo);
+  if (!db) { segnaReazioniNonCollegate(); return; }
+  var songId = reazioneSongId;
+  try {
+    db.ref(nodoReazioniTotali() + '/' + songId + '/' + tipo).transaction(function (v) {
+      return (Number(v) || 0) + 1;
+    }, function (err, ok) {
+      if (err || !ok) segnaReazioniNonCollegate();
+      else { reazioneFirebaseOk = true; statoReazioni(''); }
+    });
+    var eventoRef = db.ref(nodoReazioniLive()).push();
+    reazioneEventiVisti[eventoRef.key] = true;
+    eventoRef.set({ songId: songId, tipo: tipo, ts: Date.now() })
+      .catch(function () { segnaReazioniNonCollegate(); });
+    pulisciReazioniVecchie();
+  } catch (e) { segnaReazioniNonCollegate(); }
+}
+bottoniReazione().forEach(function (b) {
+  b.addEventListener('click', function () { inviaReazione(b.getAttribute('data-reazione')); });
+});
+aggiornaReazioniUI();
+
 function aggiornaRighe() {
   righe.forEach(function (r, n) {
     var on = n === libero, v = mieVoti[idDi(brani[n])];
@@ -413,7 +610,7 @@ function vota(n) {
   });
 }
 function fermaLibero() {
-  if (libero > -1) { a.pause(); libero = -1; aggiornaRighe(); }
+  if (libero > -1) { a.pause(); libero = -1; attivaReazioni(false); aggiornaRighe(); }
 }
 function ascoltaLibero(n) {
   if (libero === n) {
@@ -426,6 +623,7 @@ function ascoltaLibero(n) {
     btn.textContent = 'MÀCA QUA'; btn.classList.remove('on');
   }
   libero = n;
+  impostaCanzoneReazione(idDi(brani[n]), true);
   entra();
   a.onloadedmetadata = null;
   a.src = brani[n].file;
@@ -470,10 +668,10 @@ function msg(s, t, autore) {
   stato.textContent = s; titolo.textContent = t || '';
   if (autoreEl) autoreEl.textContent = autore || '';
   var pr = document.getElementById('prossima'); if (pr) pr.textContent = '';
-  if (s === 'In onda ora' || s === 'Ascolto libero') impostaMedia(t, autore, false);
+  if (s === 'In onda ora' || s === 'Ascolto libero') { if (reazioneSongId) attivaReazioni(true); impostaMedia(t, autore, false); }
   else if (s === 'Pubblicità') impostaMedia('Pausa pubblicitaria', 'QLV Radio', true);
-  else if (s === 'In pausa') mediaInPausa();
-  else if (s === 'Fermata' || s === 'Brano finito' || s === 'Pronta' || s === 'Preparo la radio...' || s === 'Errore') mediaFerma();
+  else if (s === 'In pausa') { attivaReazioni(false); mediaInPausa(); }
+  else if (s === 'Fermata' || s === 'Brano finito' || s === 'Pronta' || s === 'Preparo la radio...' || s === 'Errore') { attivaReazioni(false); mediaFerma(); }
 }
 
 function avviaContatore() {
@@ -481,6 +679,7 @@ function avviaContatore() {
   try {
     firebase.initializeApp({ databaseURL: DATABASE_URL });
     db = firebase.database();
+    if (reazioneSongId) seguiTotaliReazione();
     if (location.search.indexOf('admin') > -1) {
       document.getElementById('cont').hidden = false;
       db.ref('presenze').on('value', function (s) {
@@ -562,6 +761,7 @@ function sincronizza() {
   var el = p.sp ? spot[p.idx] : brani[p.idx];
   a.src = el.file;
   a.onloadedmetadata = function () { a.currentTime = p.t; a.play().catch(function () {}); };
+  if (p.sp) attivaReazioni(false); else impostaCanzoneReazione(idDi(el), true);
   msg(p.sp ? 'Pubblicità' : 'In onda ora', p.sp ? 'Pausa pubblicitaria' : el.titolo, p.sp ? '' : autoreDi(el));
   if (p.dopo && !p.dopo.sp) document.getElementById('prossima').textContent = 'Prossima: ' + etichetta(brani[p.dopo.idx]);
 }
