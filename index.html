@@ -33,7 +33,7 @@
   .testata { position:relative; background:var(--giallo); color:var(--notte); padding:42px 16px 18px; }
   h1 { margin:0; font-family:var(--display); font-weight:800; font-size:clamp(2.8rem,13.5vw,4.6rem); line-height:.9; letter-spacing:.01em; white-space:nowrap; text-shadow:3px 3px 0 rgba(14,53,133,.28); }
   .slogan { display:inline-block; margin:12px 0 0; padding:5px 15px; border-radius:999px; background:var(--notte); color:var(--giallo); font-weight:600; font-size:.95rem; transform:rotate(-2deg); }
-  .arcate { height:26px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='34'%3E%3Crect width='36' height='34' fill='%2307225C'/%3E%3Cpath d='M8 34V14a10 10 0 0 1 20 0V34z' fill='%23FFD100'/%3E%3C/svg%3E") center top repeat-x; }
+  .arcate { height:26px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='34'%3E%3Crect width='36' height='34' fill='%2307225C'/%3E%3Cpath d='M8 34V14a10 10 0 0 1 20 0V34z' fill='%23FFD100'/%3E%3C/svg%3E") 0 top repeat-x; }
 
   main { max-width:520px; margin:0 auto; padding:0 20px 8px; }
 
@@ -102,10 +102,18 @@
   dialog li { margin-bottom:9px; }
   dialog p { margin:0 0 14px; }
   dialog button { width:100%; padding:13px; border:0; border-radius:10px; background:var(--giallo); color:var(--notte); font-family:var(--display); font-weight:800; font-size:1.4rem; letter-spacing:.04em; cursor:pointer; box-shadow:0 4px 0 var(--giallo2); }
+  .l { display:inline-block; }
+  .suona .l { animation:salta .95s ease-in-out infinite; animation-delay:calc(var(--i) * -.085s); }
+  .suona .slogan { animation:dondola 2.2s ease-in-out infinite alternate; }
+  .suona .arcate { animation:scorri 4s linear infinite; }
+  @keyframes salta { 0%,100% { transform:translateY(0) scale(1); } 45% { transform:translateY(-9px) scale(1.06); } }
+  @keyframes dondola { from { transform:rotate(-2.5deg); } to { transform:rotate(1.2deg); } }
+  @keyframes scorri { from { background-position:0 top; } to { background-position:36px top; } }
   @keyframes onda { 0% { transform:scale(1); opacity:.6; } 100% { transform:scale(1.8); opacity:0; } }
   @keyframes pulsa { 50% { opacity:.35; } }
   @media (prefers-reduced-motion:reduce) {
     .radio i { animation:none !important; }
+    .suona .l, .suona .slogan, .suona .arcate { animation:none; }
     .on #stato::before { animation:none; }
   }
 </style>
@@ -113,7 +121,7 @@
 <body>
 <header class="testata">
   <button id="home" class="chip" type="button">+ Aggiungi alla Home</button>
-  <h1>QLV RADIO</h1>
+  <h1 aria-label="QLV RADIO"><span aria-hidden="true"><span class="l" style="--i:0">Q</span><span class="l" style="--i:1">L</span><span class="l" style="--i:2">V</span> <span class="l" style="--i:3">R</span><span class="l" style="--i:4">A</span><span class="l" style="--i:5">D</span><span class="l" style="--i:6">I</span><span class="l" style="--i:7">O</span></span></h1>
   <p class="slogan">La radio dei Veronesi par i veneti</p>
 </header>
 <div class="arcate" aria-hidden="true"></div>
@@ -425,6 +433,11 @@ chip.onclick = function () {
   mostraGuida();
 };
 document.getElementById('guidaChiudi').onclick = function () { if (guida.close) guida.close(); else guida.removeAttribute('open'); };
+
+// Il titolo si muove quando la musica suona (radio o canzone dalla classifica)
+new MutationObserver(function () {
+  document.body.classList.toggle('suona', pannello.classList.contains('on'));
+}).observe(pannello, { attributes: true, attributeFilter: ['class'] });
 </script>
 </body>
 </html>
