@@ -233,6 +233,139 @@ function autoreDi(b) { return b && typeof b.autore === 'string' ? b.autore.trim(
 function nomeCompleto(b) { var au = autoreDi(b); return b.titolo + (au ? ' di ' + au : ''); }
 function etichetta(b) { var au = autoreDi(b); return b.titolo + (au ? ' — ' + au : ''); }
 
+// ---------- Metadati per auto / Bluetooth / Android Auto ----------
+// Senza Media Session, auto e telefono vedono solo il sito ("QLV RADIO").
+// Qui titolo e autore vengono passati al sistema a ogni cambio canzone/spot,
+// in onda e in ascolto libero. Artwork: solo logo/icona QLV esistente.
+var titoloBase = document.title;
+var mediaCorrente = null; // { titolo, autore, spot }
+function urlAssoluto(percorso) {
+  try { return new URL(percorso, location.href).href; } catch (e) { return percorso; }
+}
+function artworkQlv() {
+  return [
+    { src: urlAssoluto('icon-512.png'), sizes: '512x512', type: 'image/png' },
+    { src: urlAssoluto('icon-192.png'), sizes: '192x192', type: 'image/png' }
+  ];
+}
+function haMediaSession() {
+  return typeof navigator !== 'undefined' && 'mediaSession' in navigator &&
+    typeof MediaMetadata !== 'undefined';
+}
+function impostaPlaybackState(statoRiproduzione) {
+  if (!haMediaSession()) return;
+  try { navigator.mediaSession.playbackState = statoRiproduzione; } catch (e) {}
+}
+function aggiornaTitoloDocumento(inRiproduzione) {
+  try {
+    document.title = (inRiproduzione && mediaCorrente)
+      ? mediaCorrente.titolo + ' — ' + mediaCorrente.autore + ' | QLV Radio'
+      : titoloBase;
+  } catch (e) {}
+}
+function impostaMedia(titoloCanzone, autore, spot) {
+  mediaCorrente = {
+    titolo: titoloCanzone || 'QLV Radio',
+    autore: autore || 'QLV Radio',
+    spot: !!spot
+  };
+  aggiornaTitoloDocumento(true);
+  if (haMediaSession()) {
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: mediaCorrente.titolo,
+        artist: mediaCorrente.autore,
+        album: 'QLV Radio',
+        artwork: artworkQlv()
+      });
+    } catch (e) {}
+    impostaPlaybackState('playing');
+  }
+  aggiornaAzioniMedia();
+}
+function mediaInPausa() {
+  impostaPlaybackState('paused');
+  aggiornaTitoloDocumento(false);
+  aggiornaAzioniMedia();
+}
+function mediaFerma() {
+  mediaCorrente = null;
+  impostaPlaybackState('none');
+  aggiornaTitoloDocumento(false);
+  if (haMediaSession()) {
+    try { navigator.mediaSession.metadata = null; } catch (e) {}
+    try { if (navigator.mediaSession.setPositionState) navigator.mediaSession.setPositionState(); } catch (e) {}
+  }
+  aggiornaAzioniMedia();
+}
+function azioneMedia(nome, gestore) {
+  if (!haMediaSession()) return;
+  try { navigator.mediaSession.setActionHandler(nome, gestore); } catch (e) {}
+}
+function aggiornaAzioniMedia() {
+  if (!haMediaSession()) return;
+  azioneMedia('play', function () {
+    if (libero > -1 && brani[libero]) {
+      entra(); pannello.classList.add('on');
+      msg('Ascolto libero', brani[libero].titolo, autoreDi(brani[libero]));
+      a.play().catch(function () {});
+      aggiornaRighe();
+    } else if (!attivo) {
+      avviaRadio();
+    } else {
+      sincronizza();
+    }
+  });
+  azioneMedia('pause', function () {
+    if (libero > -1 && brani[libero]) {
+      a.pause(); esci(); pannello.classList.remove('on');
+      msg('In pausa', brani[libero].titolo, autoreDi(brani[libero]));
+      aggiornaRighe();
+    } else if (attivo) {
+      fermaRadio(false);
+    } else {
+      a.pause(); mediaInPausa();
+    }
+  });
+  azioneMedia('stop', function () {
+    if (libero > -1) {
+      fermaLibero(); esci(); pannello.classList.remove('on');
+      msg('Fermata', 'Scegli una canzone o premi MÀCA QUA');
+      aggiornaRighe();
+    } else if (attivo) {
+      fermaRadio(true);
+    } else {
+      a.pause(); mediaFerma();
+    }
+  });
+  // Avanti/indietro solo in ascolto libero: la radio in onda e' sincronizzata
+  // dall'orologio e non si salta. Seek disattivato per lo stesso motivo.
+  var liberoAttivo = libero > -1 && brani.length > 1;
+  azioneMedia('nexttrack', liberoAttivo ? function () { ascoltaLibero((libero + 1) % brani.length); } : null);
+  azioneMedia('previoustrack', liberoAttivo ? function () { ascoltaLibero((libero - 1 + brani.length) % brani.length); } : null);
+  azioneMedia('seekto', null);
+  azioneMedia('seekbackward', null);
+  azioneMedia('seekforward', null);
+}
+a.addEventListener('play', function () {
+  if (mediaCorrente) { impostaPlaybackState('playing'); aggiornaTitoloDocumento(true); }
+});
+a.addEventListener('pause', function () {
+  if (mediaCorrente && (attivo || libero > -1)) mediaInPausa();
+});
+a.addEventListener('timeupdate', function () {
+  if (!haMediaSession() || !navigator.mediaSession.setPositionState) return;
+  if (!isFinite(a.duration) || a.duration <= 0) return;
+  try {
+    navigator.mediaSession.setPositionState({
+      duration: a.duration,
+      playbackRate: a.playbackRate || 1,
+      position: Math.min(Math.max(a.currentTime || 0, 0), a.duration)
+    });
+  } catch (e) {}
+});
+aggiornaAzioniMedia();
+
 function aggiornaRighe() {
   righe.forEach(function (r, n) {
     var on = n === libero, v = mieVoti[idDi(brani[n])];
@@ -285,7 +418,7 @@ function fermaLibero() {
 function ascoltaLibero(n) {
   if (libero === n) {
     fermaLibero(); esci(); pannello.classList.remove('on');
-    msg('In pausa', 'Scegli una canzone o premi MÀCA QUA');
+    msg('Fermata', 'Scegli una canzone o premi MÀCA QUA');
     return;
   }
   if (attivo) {
@@ -333,7 +466,15 @@ function riempi() {
   if (det.open) seguiVoti();
 }
 
-function msg(s, t, autore) { stato.textContent = s; titolo.textContent = t || ''; if (autoreEl) autoreEl.textContent = autore || ''; var pr=document.getElementById('prossima'); if (pr) pr.textContent=''; }
+function msg(s, t, autore) {
+  stato.textContent = s; titolo.textContent = t || '';
+  if (autoreEl) autoreEl.textContent = autore || '';
+  var pr = document.getElementById('prossima'); if (pr) pr.textContent = '';
+  if (s === 'In onda ora' || s === 'Ascolto libero') impostaMedia(t, autore, false);
+  else if (s === 'Pubblicità') impostaMedia('Pausa pubblicitaria', 'QLV Radio', true);
+  else if (s === 'In pausa') mediaInPausa();
+  else if (s === 'Fermata' || s === 'Brano finito' || s === 'Pronta' || s === 'Preparo la radio...' || s === 'Errore') mediaFerma();
+}
 
 function avviaContatore() {
   if (!DATABASE_URL || typeof firebase === 'undefined') return;
@@ -446,16 +587,21 @@ carica('playlist.json', brani, durate)
   })
   .catch(function (e) { msg('Errore', e.message); });
 
+function avviaRadio() {
+  if (attivo) return;
+  fermaLibero();
+  attivo = true; sincronizza(); entra();
+  btn.textContent = 'STOP'; btn.classList.add('on'); pannello.classList.add('on');
+}
+function fermaRadio(fermataCompleta) {
+  attivo = false; a.pause(); esci();
+  btn.textContent = 'MÀCA QUA'; btn.classList.remove('on'); pannello.classList.remove('on');
+  if (fermataCompleta) msg('Fermata', 'Premi MÀCA QUA per riprendere');
+  else msg('In pausa', 'Premi MÀCA QUA per riprendere');
+}
 btn.onclick = function () {
-  if (!attivo) {
-    fermaLibero();
-    attivo = true; sincronizza(); entra();
-    btn.textContent = 'STOP'; btn.classList.add('on'); pannello.classList.add('on');
-  } else {
-    attivo = false; a.pause(); esci();
-    btn.textContent = 'MÀCA QUA'; btn.classList.remove('on'); pannello.classList.remove('on');
-    msg('In pausa', 'Premi MÀCA QUA per riprendere');
-  }
+  if (!attivo) avviaRadio();
+  else fermaRadio(false);
 };
 
 // ---------- Aggiungi alla schermata Home ----------
