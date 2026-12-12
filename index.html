@@ -49,6 +49,26 @@
 
   #prossima { min-height:1.4em; margin-top:4px; color:var(--tenue); font-weight:600; overflow-wrap:anywhere; }
   #prossima:empty { min-height:0; }
+  /* Accesso immediato alla classifica: visibile in homepage senza scrollare. */
+  #vaiClassifica { display:flex; align-items:center; justify-content:center; gap:10px; width:fit-content; max-width:92%; min-height:44px; margin:12px auto 2px; padding:7px 16px; border:2px solid #fff; border-radius:999px; background:var(--giallo); color:var(--notte); font-family:var(--display); font-weight:800; font-size:clamp(1.12rem,4.8vw,1.35rem); line-height:1; letter-spacing:.04em; text-decoration:none; box-shadow:0 3px 0 var(--giallo2),0 7px 16px rgba(0,0,0,.28); }
+  #vaiClassifica small { font-family:var(--testo); font-size:.78rem; font-weight:800; letter-spacing:0; }
+  #vaiClassifica .frecciaClassifica { display:inline-block; animation:frecciaClassifica 1.25s ease-in-out infinite; }
+  #vaiClassifica:active { transform:translateY(2px); box-shadow:0 1px 0 var(--giallo2),0 6px 14px rgba(0,0,0,.3); }
+  #vaiClassifica:focus-visible { outline:3px solid #fff; outline-offset:4px; }
+  #classifica { scroll-margin-top:14px; }
+  @keyframes frecciaClassifica { 0%,100% { transform:translateY(-2px); } 50% { transform:translateY(4px); } }
+  /* Titolo e artista pulsano solo mentre una canzone sta suonando. */
+  #titolo, #autore { transform-origin:center; }
+  body.canzone-suona #titolo { animation:pulsaTitolo 1.15s ease-in-out infinite; }
+  body.canzone-suona #autore:not(:empty) { animation:pulsaAutore 1.15s ease-in-out .12s infinite; }
+  @keyframes pulsaTitolo {
+    0%,100% { transform:scale(1) translateY(0); text-shadow:0 0 0 rgba(255,209,0,0); }
+    50% { transform:scale(1.045) translateY(-1px); text-shadow:0 0 18px rgba(255,209,0,.75),0 3px 0 rgba(14,53,133,.45); }
+  }
+  @keyframes pulsaAutore {
+    0%,100% { transform:scale(1); text-shadow:0 0 0 rgba(255,209,0,0); }
+    50% { transform:scale(1.025); text-shadow:0 0 13px rgba(255,209,0,.8); }
+  }
   .eq { display:flex; align-items:flex-end; justify-content:center; gap:5px; height:26px; margin:14px auto 0; }
   .eq i { width:7px; height:6px; border-radius:99px; background:var(--giallo); }
   .on .eq i { animation:eq .72s ease-in-out infinite; }
@@ -78,7 +98,7 @@
 
   .canzoni { margin-top:6px; text-align:left; }
   .canzoni summary { display:flex; align-items:center; gap:14px; padding:12px 16px; border-radius:14px; background:var(--giallo); color:var(--notte); cursor:pointer; list-style:none; box-shadow:0 6px 0 var(--giallo2), 0 12px 22px rgba(0,0,0,.3); transition:transform .12s, box-shadow .12s; }
-  .canzoni summary:active { transform:translateY(4px); box-shadow:0 2px 0 var(--giallo2), 0 5px 10px rgba(0,0,0,.3); }
+  .canzoni summary:active { transform:translateY(2px); box-shadow:0 1px 0 var(--giallo2), 0 5px 10px rgba(0,0,0,.3); }
   .canzoni summary .podio { flex:none; width:44px; height:38px; }
   .canzoni summary .tx { flex:1; min-width:0; }
   .canzoni summary b { display:block; font-family:var(--display); font-weight:800; font-size:2rem; line-height:1; letter-spacing:.04em; text-transform:uppercase; }
@@ -195,6 +215,7 @@
     .suona .l, .suona .slogan, .suona .arcate { animation:none; }
     .on #stato::before, body, .on .eq i, .on .radio::after, #play:not(:disabled), #play:not(:disabled)::after, #elenco li { animation:none !important; }
     .emojiVolante { animation:none !important; display:none !important; }
+    #vaiClassifica .frecciaClassifica, body.canzone-suona #titolo, body.canzone-suona #autore { animation:none !important; }
   }
 </style>
 </head>
@@ -212,6 +233,7 @@
     <div id="titolo" aria-live="polite"></div>
     <div id="autore"></div>
     <div id="prossima"></div>
+    <a id="vaiClassifica" href="#classifica" aria-label="Vai alla classifica delle canzoni"><span aria-hidden="true">🏆</span> CLASSIFICA <small>scorri e vota</small> <span class="frecciaClassifica" aria-hidden="true">↓</span></a>
 
     <div id="reazioni" aria-label="Reazioni live alla canzone">
       <p id="reazioniTitolo">Come la senti?</p>
@@ -245,7 +267,7 @@
 </div>
 </section>
 
-<main>
+<main id="classifica">
   <section class="canzoni" id="canzoni" hidden>
     <details id="det" open>
       <summary>
@@ -815,6 +837,7 @@ function riempi() {
 }
 
 function msg(s, t, autore) {
+  document.body.classList.toggle('canzone-suona', s === 'In onda ora' || s === 'Ascolto libero');
   stato.textContent = s; titolo.textContent = t || '';
   if (autoreEl) autoreEl.textContent = autore || '';
   var pr = document.getElementById('prossima'); if (pr) pr.textContent = '';
@@ -954,6 +977,20 @@ btn.onclick = function () {
   if (!attivo) avviaRadio();
   else fermaRadio(false);
 };
+
+// Pulsante homepage: apre la classifica e ci scrolla dolcemente.
+document.getElementById('vaiClassifica').addEventListener('click', function (e) {
+  var det = document.getElementById('det');
+  var destinazione = document.getElementById('classifica');
+  if (det && !det.open) det.open = true;
+  if (typeof seguiVoti === 'function') seguiVoti();
+  if (destinazione && destinazione.scrollIntoView) {
+    e.preventDefault();
+    var riduci = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    destinazione.scrollIntoView({ behavior: riduci ? 'auto' : 'smooth', block: 'start' });
+    try { history.replaceState(null, '', '#classifica'); } catch (err) {}
+  }
+});
 
 // ---------- Aggiungi alla schermata Home ----------
 var invito = null, chip = document.getElementById('home');
