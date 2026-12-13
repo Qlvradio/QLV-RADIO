@@ -329,6 +329,7 @@ var DATABASE_URL = 'https://qlv-radio-default-rtdb.firebaseio.com';
 var db = null, mio = null;
 
 var righe = [], libero = -1, voti = {}, mieVoti = {}, seguendo = false;
+var isAdmin = location.search.indexOf('admin') > -1; // conteggio voti visibile solo a Grande Capo con ?admin
 try { mieVoti = JSON.parse(localStorage.getItem('qlvVoti') || '{}') || {}; } catch (e) { mieVoti = {}; }
 
 function idDi(b) { return b.file.replace(/\.[^.\/]*$/, '').toLowerCase().replace(/[^a-z0-9_-]/g, '_'); }
@@ -805,7 +806,8 @@ function ordina() {
     var r = righe[n], c = voti[idDi(brani[n])] || 0;
     ul.appendChild(r.li);
     r.pos.textContent = pos + 1;
-    r.conta.textContent = c === 1 ? '1 voto' : c + ' voti';
+    r.conta.textContent = isAdmin ? (c === 1 ? '1 voto' : c + ' voti') : '';
+    r.conta.style.display = isAdmin ? '' : 'none';
     r.li.classList.toggle('top1', pos === 0 && c > 0);
     r.li.classList.toggle('top2', pos === 1 && c > 0);
   });
