@@ -76,7 +76,7 @@ function badgeControlla(silenzioso) {
 }
 function badgeEvento(tipo) {
   try {
-    if (tipo === 'voto') badgeStato.voti = Math.max((badgeStato.voti || 0) + 1, Object.keys(mieVoti || {}).length);
+    if (tipo === 'voto') badgeStato.voti = Math.max((badgeStato.voti || 0) + 1, Object.keys(typeof mieVoti !== 'undefined' ? mieVoti : {}).length);
     else if (tipo === 'dedica') badgeStato.dediche = (badgeStato.dediche || 0) + 1;
     else if (tipo === 'reazione') badgeStato.reazioni = (badgeStato.reazioni || 0) + 1;
     else if (tipo === 'ascolto') {
@@ -117,12 +117,19 @@ function badgeRender() {
   });
 }
 // Primo avvio: riconosci voti/dediche già salvati sul telefono, sblocco silenzioso.
-if (!badgeStato.inizializzato) {
-  badgeStato.voti = Math.max(badgeStato.voti || 0, Object.keys(mieVoti || {}).length);
-  try { badgeStato.dediche = Math.max(badgeStato.dediche || 0, Object.keys(JSON.parse(localStorage.getItem('qlvDediche') || '{}')).length); } catch (e) {}
-  badgeStato.inizializzato = true;
-  badgeControlla(true);
-} else badgeRender();
+// Lo script badge sta in <head>: aspetta il DOM, altrimenti la griglia non esiste ancora.
+function badgeInit() {
+  if (!badgeStato.inizializzato) {
+    var votiSalvati = {};
+    try { votiSalvati = JSON.parse(localStorage.getItem('qlvVoti') || '{}') || {}; } catch (e) {}
+    badgeStato.voti = Math.max(badgeStato.voti || 0, Object.keys(votiSalvati).length);
+    try { badgeStato.dediche = Math.max(badgeStato.dediche || 0, Object.keys(JSON.parse(localStorage.getItem('qlvDediche') || '{}')).length); } catch (e) {}
+    badgeStato.inizializzato = true;
+    badgeControlla(true);
+  } else badgeRender();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', badgeInit);
+else badgeInit();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
