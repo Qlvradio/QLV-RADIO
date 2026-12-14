@@ -193,6 +193,8 @@ else badgeInit();
   #territoriHome { max-width:520px; margin:8px auto 0; padding:0 14px; text-align:center; color:#fff; font-weight:700; font-size:.98rem; line-height:1.35; }
   #territoriHome .thTop { color:var(--giallo); font-weight:900; }
   #territoriHome .thMio { display:block; color:var(--tenue); font-weight:800; font-size:.92rem; }
+  #territoriHome button.thMio { margin:2px auto 0; padding:4px 10px; border:0; border-radius:999px; background:transparent; color:var(--tenue); font-family:var(--testo); cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+  #territoriHome button.thMio:focus-visible { outline:3px solid #fff; outline-offset:3px; }
   @media (prefers-reduced-motion:reduce) { #vaiTerritori .frecciaTerritori { animation:none !important; } }
 
   #classifica { scroll-margin-top:14px; }
@@ -213,28 +215,23 @@ else badgeInit();
   .eq i { width:7px; height:6px; border-radius:99px; background:var(--giallo); }
   .on .eq i { animation:eq .72s ease-in-out infinite; }
   .eq i:nth-child(2){animation-delay:.12s}.eq i:nth-child(3){animation-delay:.24s}.eq i:nth-child(4){animation-delay:.06s}.eq i:nth-child(5){animation-delay:.3s}
-  .radio { position:relative; width:118px; height:118px; margin:20px auto 20px; }
-  .radio i { position:absolute; inset:0; border:3px solid var(--giallo); border-radius:50%; opacity:0; animation:onda 3.6s ease-out infinite; pointer-events:none; }
-  .radio i:nth-child(2) { animation-delay:-1.2s; }
-  .radio i:nth-child(3) { animation-delay:-2.4s; }
-  .on .radio i { animation-duration:2.2s; }
-  .on .radio i:nth-child(2) { animation-delay:-.73s; }
-  .on .radio i:nth-child(3) { animation-delay:-1.47s; }
-  .radio:has(button:disabled) i { animation:none; }
-
-  .radio::after { content:""; position:absolute; inset:-13px; border:3px dashed rgba(255,209,0,.75); border-radius:50%; pointer-events:none; }
-  .on .radio::after { animation:gira 7s linear infinite; }
-  #play { position:relative; overflow:hidden; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; width:100%; height:100%; padding:0; border:0; border-radius:50%; background:var(--giallo); color:var(--notte); font-family:var(--display); font-weight:800; font-size:1.5rem; line-height:1; letter-spacing:.02em; white-space:nowrap; cursor:pointer; box-shadow:0 7px 0 var(--giallo2), 0 14px 24px rgba(0,0,0,.35); transition:transform .12s, box-shadow .12s; }
-  #play::before { content:""; width:0; height:0; border-left:19px solid var(--notte); border-top:12px solid transparent; border-bottom:12px solid transparent; margin-left:6px; }
-  #play.on::before { width:18px; height:18px; margin:0; border:0; background:var(--notte); border-radius:3px; }
-  #play:active:not(:disabled) { transform:translateY(5px); box-shadow:0 4px 0 var(--giallo2), 0 8px 16px rgba(0,0,0,.35); }
+  /* MÀCA QUA fine: stessa forma a pillola dei tasti Classifica/Guera,
+     a tutta larghezza, così la home resta compatta. */
+  .radio { position:relative; width:min(100%,460px); margin:14px auto 12px; }
+  #play { position:relative; overflow:hidden; z-index:1; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:12px; width:100%; min-height:56px; padding:9px 20px; border:2px solid #fff; border-radius:999px; background:var(--giallo); color:var(--notte); font-family:var(--display); font-weight:800; font-size:clamp(1.45rem,6vw,1.8rem); line-height:1; letter-spacing:.05em; white-space:nowrap; cursor:pointer; box-shadow:0 4px 0 var(--giallo2),0 10px 20px rgba(0,0,0,.32); transition:transform .12s, box-shadow .12s; }
+  #play::before { content:""; flex:none; width:0; height:0; border-left:17px solid var(--notte); border-top:11px solid transparent; border-bottom:11px solid transparent; margin-left:4px; }
+  #play.on::before { width:17px; height:20px; margin:0; border:0; border-radius:2px; background:linear-gradient(to right,var(--notte) 0 6px,transparent 6px 11px,var(--notte) 11px 17px); }
+  #play:active:not(:disabled) { transform:translateY(3px); box-shadow:0 1px 0 var(--giallo2),0 6px 14px rgba(0,0,0,.3); }
   #play:disabled { opacity:.55; cursor:default; }
   #play:focus-visible { outline:3px solid var(--chiaro); outline-offset:4px; }
-  #play:not(:disabled) { animation:anello 2s ease-out infinite; }
-  #play::after { content:""; position:absolute; top:0; bottom:0; width:42%; background:rgba(255,255,255,.45); transform:translateX(-160%) skewX(-18deg); pointer-events:none; }
-  #play:not(:disabled)::after { animation:luce 3s ease infinite; }
+  /* Pulsante solo mentre la radio suona (classe .on da avviaRadio). */
+  #play.on:not(:disabled) { animation:macaPulsa 1.15s ease-in-out infinite; }
+  @keyframes macaPulsa {
+    0%,100% { transform:scale(1); box-shadow:0 4px 0 var(--giallo2),0 0 0 0 rgba(255,209,0,.55),0 10px 20px rgba(0,0,0,.32); }
+    50% { transform:scale(1.035); box-shadow:0 4px 0 var(--giallo2),0 0 0 13px rgba(255,209,0,0),0 12px 24px rgba(0,0,0,.36); }
+  }
 
-  #cont { margin-top:-12px; font-weight:600; color:var(--giallo); }
+  #cont { margin-top:2px; font-weight:600; color:var(--giallo); }
 
   .canzoni { margin-top:6px; text-align:left; }
   .canzoni summary { display:flex; align-items:center; gap:14px; padding:12px 16px; border-radius:14px; background:var(--giallo); color:var(--notte); cursor:pointer; list-style:none; box-shadow:0 6px 0 var(--giallo2), 0 12px 22px rgba(0,0,0,.3); transition:transform .12s, box-shadow .12s; }
@@ -415,9 +412,8 @@ else badgeInit();
   @keyframes anello { 0% { box-shadow:0 7px 0 var(--giallo2),0 0 0 0 rgba(255,209,0,.55); } 100% { box-shadow:0 7px 0 var(--giallo2),0 0 0 18px rgba(255,209,0,0); } }
   @keyframes luce { 0%,55% { transform:translateX(-160%) skewX(-18deg); } 85%,100% { transform:translateX(280%) skewX(-18deg); } }
   @media (prefers-reduced-motion:reduce) {
-    .radio i { animation:none !important; }
     .suona .l, .suona .slogan, .suona .arcate { animation:none; }
-    .on #stato::before, body, .on .eq i, .on .radio::after, #play:not(:disabled), #play:not(:disabled)::after, #elenco li { animation:none !important; }
+    .on #stato::before, body, .on .eq i, #play.on, #elenco li { animation:none !important; }
     .emojiVolante { animation:none !important; display:none !important; }
     #vaiClassifica .frecciaClassifica, body.canzone-suona #titolo, body.canzone-suona #autore { animation:none !important; }
   }
@@ -559,8 +555,7 @@ else badgeInit();
     <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <audio id="a"></audio>
     <div class="radio">
-      <i></i><i></i><i></i>
-      <button id="play" disabled>MÀCA QUA</button>
+      <button id="play" type="button" disabled aria-pressed="false" aria-label="MÀCA e ascolta, avvia la radio">MÀCA e ascolta</button>
     </div>
     <div id="cont" hidden><span id="num">0</span> in ascolto adesso</div>
 </div>
@@ -933,7 +928,8 @@ function controllaBandieraEliminata() {
       localStorage.removeItem('qlvTerritorioRimandata');
     } catch (e) {}
     renderTerritori();
-    setTimeout(function () { if (!mioTerritorioId()) apriSceltaTerritorio(); }, 800);
+    // Niente modale automatica: l'invito resta in home/sezione e la
+    // scelta si riapre solo premendo Guera (o l'invito).
   }
 }
 function puntiTerritorio(n) {
@@ -1015,7 +1011,12 @@ function renderTerritori() {
       return (r.pos + 1) + '° ' + r.t.nome;
     }).join(' · ');
     home.appendChild(top);
-    var mioHome = document.createElement('span'); mioHome.className = 'thMio';
+    var mioHome = document.createElement(mioT ? 'span' : 'button');
+    mioHome.className = 'thMio';
+    if (!mioT) {
+      mioHome.type = 'button';
+      mioHome.onclick = function () { apriSceltaTerritorio(); };
+    }
     if (mioT) {
       var miaPos = null;
       ordinati.forEach(function (r) { if (r.t.id === mio) miaPos = r.pos; });
@@ -1331,15 +1332,9 @@ function avviaTerritori() {
   });
   var inviaAggiungi = document.getElementById('territorioAggiungiInvia');
   if (inviaAggiungi) inviaAggiungi.addEventListener('click', function () { aggiungiTerritorioCustom(false); });
-  // Prima visita: chiedi la bandiera, senza bloccare la radio.
-  // Se rimandata, riproponi con discrezione dopo 3 giorni.
-  if (!mioTerritorioId()) {
-    var rimandata = 0;
-    try { rimandata = Number(localStorage.getItem('qlvTerritorioRimandata')) || 0; } catch (e) {}
-    if (!rimandata || Date.now() - rimandata > 3 * 24 * 60 * 60 * 1000) {
-      setTimeout(function () { if (!mioTerritorioId()) apriSceltaTerritorio(); }, 1200);
-    }
-  }
+  // "Di dove sei?" NON si apre all'apertura della pagina: solo
+  // premendo il tasto Guera (senza bandiera) o l'invito discreto
+  // in home / il tasto nella sezione territori.
 }
 
 var canzoneCondivisaIndice = -1;
@@ -2196,7 +2191,7 @@ function ascoltaLibero(n) {
   }
   if (attivo) {
     attivo = false;
-    btn.textContent = 'MÀCA QUA'; btn.classList.remove('on');
+    btn.textContent = 'MÀCA e ascolta'; btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false'); btn.setAttribute('aria-label', 'MÀCA e ascolta, avvia la radio');
   }
   libero = n;
   badgeEvento('ascolto');
@@ -2407,11 +2402,11 @@ function avviaRadio() {
   if (attivo) return;
   fermaLibero();
   attivo = true; badgeEvento('ascolto'); sincronizza(); entra();
-  btn.textContent = 'STOP'; btn.classList.add('on'); pannello.classList.add('on');
+  btn.textContent = 'MÀCA e ascolta'; btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true'); btn.setAttribute('aria-label', 'MÀCA e ascolta, radio in onda: premi per fermarla'); pannello.classList.add('on');
 }
 function fermaRadio(fermataCompleta) {
   attivo = false; a.pause(); esci();
-  btn.textContent = 'MÀCA QUA'; btn.classList.remove('on'); pannello.classList.remove('on');
+  btn.textContent = 'MÀCA e ascolta'; btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false'); btn.setAttribute('aria-label', 'MÀCA e ascolta, avvia la radio'); pannello.classList.remove('on');
   if (fermataCompleta) msg('Fermata', 'Premi MÀCA QUA per riprendere');
   else msg('In pausa', 'Premi MÀCA QUA per riprendere');
 }
