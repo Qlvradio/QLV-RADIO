@@ -257,7 +257,9 @@ else badgeInit();
   #elenco .autore { display:block; margin-top:3px; color:var(--tenue); font-size:1.02rem; font-weight:600; line-height:1.35; white-space:normal; overflow-wrap:anywhere; word-break:break-word; }
   #elenco li.attiva .autore { color:var(--giallo); }
   #elenco .azioni { flex:1 1 100%; display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:2px; }
-  #elenco .conta { grid-column:1 / -1; font-weight:700; color:var(--tenue); font-size:1rem; }
+  #elenco .conta { grid-column:1 / -1; display:flex; align-items:center; gap:10px; font-weight:700; color:var(--tenue); font-size:1rem; }
+  #elenco button.togliVoto { min-height:36px; padding:4px 14px; border-color:#ff8a80; color:#ffb3ab; font-size:.82rem; }
+  #elenco button.togliVoto:disabled { opacity:.35; cursor:default; }
   #elenco button { min-height:42px; padding:8px 2px; border:2px solid var(--giallo); border-radius:999px; background:transparent; color:var(--giallo); font-family:var(--testo); font-weight:800; font-size:.8rem; white-space:nowrap; cursor:pointer; }
   #elenco button.ascolta { border-color:#fff; color:#fff; }
   #elenco button.vota { background:rgba(255,209,0,.12); }
@@ -1173,10 +1175,10 @@ function codiceAdmin() {
       return codiceAdmin();
     });
   }
-  var inserito = window.prompt('Codice segreto per eliminare le dediche:');
+  var inserito = window.prompt('Codice segreto Grande Capo:');
   if (inserito === null || inserito === '') return Promise.resolve(null);
   return sha256Hex(inserito).then(function (h) {
-    if (h !== DEDICA_ADMIN_HASH) { dedicheAdminStato('Codice sbagliato: nessuna dedica eliminata.'); return null; }
+    if (h !== DEDICA_ADMIN_HASH) { dedicheAdminStato('Codice sbagliato: nessuna modifica.'); window.alert('Codice sbagliato: nessuna modifica.'); return null; }
     try { localStorage.setItem('qlvAdminCodice', inserito); } catch (e) {}
     return inserito;
   });
@@ -1436,8 +1438,9 @@ function ordina() {
     var r = righe[n], c = voti[idDi(brani[n])] || 0;
     ul.appendChild(r.li);
     r.pos.textContent = pos + 1;
-    r.conta.textContent = isAdmin ? (c === 1 ? '1 voto' : c + ' voti') : '';
+    if (r.contaTesto) r.contaTesto.textContent = isAdmin ? (c === 1 ? '1 voto' : c + ' voti') : '';
     r.conta.style.display = isAdmin ? '' : 'none';
+    if (r.togliBtn) r.togliBtn.disabled = c <= 0;
     r.li.classList.toggle('top1', pos === 0 && c > 0);
     r.li.classList.toggle('top2', pos === 1 && c > 0);
   });
@@ -1462,6 +1465,22 @@ function vota(n) {
     try { localStorage.setItem('qlvVoti', JSON.stringify(mieVoti)); } catch (e) {}
     aggiornaRighe();
   });
+}
+// Solo admin (?admin) e col codice segreto: toglie 1 voto alla volta, mai sotto 0.
+function togliVotoAdmin(n, btn) {
+  if (!isAdmin || !db) return;
+  var b = brani[n], id = idDi(b), c = voti[id] || 0;
+  if (c <= 0) { window.alert(b.titolo + ' ha già 0 voti: niente da togliere.'); return; }
+  if (btn) btn.disabled = true;
+  codiceAdmin().then(function (codice) {
+    if (!codice) { if (btn) btn.disabled = false; return; }
+    var ora = voti[id] || 0;
+    if (ora <= 0) { if (btn) btn.disabled = false; window.alert(b.titolo + ' ha già 0 voti: niente da togliere.'); return; }
+    if (!window.confirm('Togliere 1 voto a ' + b.titolo + '? Ora: ' + ora)) { if (btn) btn.disabled = false; return; }
+    db.ref('voti/' + id).transaction(function (v) { return Math.max(0, (v || 0) - 1); },
+      function () { if (btn) btn.disabled = false; });
+    // nessun super-voto/suono: la classifica si riordina col listener voti esistente
+  }).catch(function () { if (btn) btn.disabled = false; });
 }
 function fermaLibero() {
   if (libero > -1) { a.pause(); libero = -1; attivaReazioni(false); aggiornaRighe(); }
@@ -1501,6 +1520,15 @@ function riempi() {
     if (au) { autore = document.createElement('span'); autore.className = 'autore'; autore.textContent = au; }
     var az = document.createElement('div'); az.className = 'azioni';
     var conta = document.createElement('span'); conta.className = 'conta'; conta.hidden = !db;
+    var contaTesto = document.createElement('span'); contaTesto.className = 'contaTesto'; conta.appendChild(contaTesto);
+    var togliBtn = null;
+    if (isAdmin) { // tasto -1 voto solo per Grande Capo, protetto dal codice
+      togliBtn = document.createElement('button'); togliBtn.type = 'button'; togliBtn.className = 'togliVoto';
+      togliBtn.textContent = '−1 voto';
+      togliBtn.setAttribute('aria-label', 'Togli un voto a ' + nomeCompleto(b));
+      togliBtn.onclick = function () { togliVotoAdmin(n, togliBtn); };
+      conta.appendChild(togliBtn);
+    }
     var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'ascolta';
     bt.onclick = function () { ascoltaLibero(n); };
     var vb = document.createElement('button'); vb.type = 'button'; vb.className = 'vota'; vb.hidden = !db;
@@ -1527,7 +1555,7 @@ function riempi() {
     if (fotoPos) { var foto = document.createElement('span'); foto.className = 'fotoAutore'; foto.setAttribute('role','img'); foto.setAttribute('aria-label','Foto di ' + au); foto.style.backgroundPosition = (fotoPos[0] * 100 / 5) + '% ' + (fotoPos[1] * 100 / 5) + '%'; li.appendChild(foto); }
     li.appendChild(corpo); li.appendChild(az);
     ul.appendChild(li);
-    righe.push({ li: li, pos: num, conta: conta, bt: bt, vb: vb, dbt: dbt, cbt: cbt, badgeCondiv: badgeCondiv, nome: nome, autore: autore });
+    righe.push({ li: li, pos: num, conta: conta, contaTesto: contaTesto, togliBtn: togliBtn, bt: bt, vb: vb, dbt: dbt, cbt: cbt, badgeCondiv: badgeCondiv, nome: nome, autore: autore });
   });
   ordina(); aggiornaRighe(); seguiCondivisioni(); aggiornaBadgeCondivisioni();
   document.getElementById('titoloElenco').textContent = db ? 'Classifica' : 'Le canzoni';
