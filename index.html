@@ -244,7 +244,7 @@ else badgeInit();
   .filtri button[aria-pressed="true"] { background:var(--giallo); color:var(--notte); }
   #nessunRisultato { color:var(--tenue); font-weight:600; text-align:center; }
   #elenco { list-style:none; margin:16px 0 0; padding:0; }
-  #elenco li { display:flex; align-items:flex-start; gap:14px; padding:14px; margin:0 0 12px; border:1px solid rgba(180,198,242,.45); border-radius:16px; background:rgba(14,53,133,.72); animation:entra .45s ease both; animation-delay:var(--d,0ms); transition:transform .2s ease,border-color .2s ease; }
+  #elenco li { display:flex; flex-wrap:wrap; align-items:flex-start; gap:14px; padding:14px; margin:0 0 12px; border:1px solid rgba(180,198,242,.45); border-radius:16px; background:rgba(14,53,133,.72); animation:entra .45s ease both; animation-delay:var(--d,0ms); transition:transform .2s ease,border-color .2s ease; }
   #elenco li:hover { transform:translateY(-2px); border-color:var(--giallo); }
   #elenco .pos { flex:none; display:flex; justify-content:center; width:48px; }
   #elenco .num { display:grid; place-items:center; width:38px; height:38px; border-radius:50%; background:rgba(180,198,242,.18); font-family:var(--display); font-weight:800; font-size:1.3rem; }
@@ -256,9 +256,9 @@ else badgeInit();
   #elenco .nome { display:block; color:#fff; font-size:1.18rem; font-weight:700; line-height:1.3; white-space:normal; overflow-wrap:anywhere; word-break:break-word; }
   #elenco .autore { display:block; margin-top:3px; color:var(--tenue); font-size:1.02rem; font-weight:600; line-height:1.35; white-space:normal; overflow-wrap:anywhere; word-break:break-word; }
   #elenco li.attiva .autore { color:var(--giallo); }
-  #elenco .azioni { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  #elenco .azioni { flex:1 1 100%; display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:2px; }
   #elenco .conta { grid-column:1 / -1; font-weight:700; color:var(--tenue); font-size:1rem; }
-  #elenco button { min-height:50px; padding:12px 14px; border:2px solid var(--giallo); border-radius:999px; background:transparent; color:var(--giallo); font-family:var(--testo); font-weight:800; font-size:1.05rem; cursor:pointer; }
+  #elenco button { min-height:42px; padding:8px 2px; border:2px solid var(--giallo); border-radius:999px; background:transparent; color:var(--giallo); font-family:var(--testo); font-weight:800; font-size:.8rem; white-space:nowrap; cursor:pointer; }
   #elenco button.ascolta { border-color:#fff; color:#fff; }
   #elenco button.vota { background:rgba(255,209,0,.12); }
   #elenco button.fatto { background:var(--giallo); color:var(--notte); }
@@ -1481,11 +1481,11 @@ function riempi() {
     cbt.setAttribute('aria-label', 'Condividi ' + nomeCompleto(b));
     cbt.onclick = function () { condividiCanzone(n, cbt); };
     az.appendChild(conta); az.appendChild(bt); az.appendChild(vb); az.appendChild(dbt); az.appendChild(cbt);
-    corpo.appendChild(nome); if (autore) corpo.appendChild(autore); corpo.appendChild(az);
+    corpo.appendChild(nome); if (autore) corpo.appendChild(autore);
     li.appendChild(pos);
     var fotoPos = FOTO_POSIZIONI[au];
     if (fotoPos) { var foto = document.createElement('span'); foto.className = 'fotoAutore'; foto.setAttribute('role','img'); foto.setAttribute('aria-label','Foto di ' + au); foto.style.backgroundPosition = (fotoPos[0] * 100 / 5) + '% ' + (fotoPos[1] * 100 / 5) + '%'; li.appendChild(foto); }
-    li.appendChild(corpo);
+    li.appendChild(corpo); li.appendChild(az);
     ul.appendChild(li);
     righe.push({ li: li, pos: num, conta: conta, bt: bt, vb: vb, dbt: dbt, cbt: cbt, nome: nome, autore: autore });
   });
