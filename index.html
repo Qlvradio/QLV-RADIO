@@ -184,6 +184,17 @@ else badgeInit();
   #vaiClassifica .frecciaClassifica { display:inline-block; animation:frecciaClassifica 1.25s ease-in-out infinite; }
   #vaiClassifica:active { transform:translateY(2px); box-shadow:0 1px 0 var(--giallo2),0 6px 14px rgba(0,0,0,.3); }
   #vaiClassifica:focus-visible { outline:3px solid #fff; outline-offset:4px; }
+  .homeTasti { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin:12px auto 2px; padding:0 8px; }
+  .homeTasti #vaiClassifica { margin:0; }
+  #vaiTerritori { display:flex; align-items:center; justify-content:center; gap:8px; width:fit-content; max-width:92%; min-height:44px; padding:7px 16px; border:2px solid var(--giallo); border-radius:999px; background:rgba(7,34,92,.55); color:var(--giallo); font-family:var(--display); font-weight:800; font-size:clamp(1.02rem,4.4vw,1.22rem); line-height:1; letter-spacing:.04em; text-decoration:none; box-shadow:0 3px 0 rgba(0,0,0,.35),0 7px 16px rgba(0,0,0,.28); }
+  #vaiTerritori .frecciaTerritori { display:inline-block; animation:frecciaClassifica 1.25s ease-in-out infinite; }
+  #vaiTerritori:active { transform:translateY(2px); }
+  #vaiTerritori:focus-visible { outline:3px solid #fff; outline-offset:4px; }
+  #territoriHome { max-width:520px; margin:8px auto 0; padding:0 14px; text-align:center; color:#fff; font-weight:700; font-size:.98rem; line-height:1.35; }
+  #territoriHome .thTop { color:var(--giallo); font-weight:900; }
+  #territoriHome .thMio { display:block; color:var(--tenue); font-weight:800; font-size:.92rem; }
+  @media (prefers-reduced-motion:reduce) { #vaiTerritori .frecciaTerritori { animation:none !important; } }
+
   #classifica { scroll-margin-top:14px; }
   @keyframes frecciaClassifica { 0%,100% { transform:translateY(-2px); } 50% { transform:translateY(4px); } }
   /* Titolo e artista pulsano solo mentre una canzone sta suonando. */
@@ -438,6 +449,61 @@ else badgeInit();
   @keyframes badgePulsa { from { transform:scale(1); } to { transform:scale(1.045); } }
   @media (max-width:380px) { #badgeGriglia { grid-template-columns:1fr; } }
   @media (prefers-reduced-motion:reduce) { .badgeSbloccoCard.zoom { animation:none !important; } }
+
+  /* Sfida Comuni e Quartieri: classifica territori + modale scelta bandiera. */
+  #territoriSezione { max-width:520px; margin:26px auto 6px; padding:0 16px; text-align:left; }
+  .territoriBox { border:2px solid rgba(255,209,0,.8); border-radius:22px; background:rgba(7,34,92,.78); padding:18px 16px; box-shadow:0 10px 28px rgba(0,0,0,.32); }
+  .territoriBox h2 { margin:0; font-family:var(--display); font-size:2.05rem; line-height:1.02; color:#fff; letter-spacing:.02em; }
+  #territoriSotto { margin:10px 0 6px; color:var(--tenue); font-weight:600; line-height:1.35; }
+  #territoriMio { margin:0 0 12px; color:var(--giallo); font-weight:800; font-size:1.08rem; }
+  #territoriScegli { min-height:48px; padding:10px 20px; border:3px solid var(--giallo); border-radius:999px; background:var(--giallo); color:var(--notte); font-family:var(--testo); font-size:1.05rem; font-weight:800; cursor:pointer; }
+  #territoriScegli:disabled { opacity:.55; cursor:default; }
+  #territoriLista { list-style:none; margin:16px 0 0; padding:0; display:grid; gap:8px; }
+  .territorioRiga { display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid rgba(180,198,242,.45); border-radius:16px; background:rgba(14,53,133,.72); color:#fff; }
+  .territorioRiga.mio { border:3px solid var(--giallo); background:rgba(255,209,0,.18); }
+  .territorioPos { font-family:var(--display); font-size:1.45rem; min-width:2.2em; text-align:center; color:var(--giallo); }
+  .territorioNome { flex:1; font-weight:800; line-height:1.15; overflow-wrap:anywhere; }
+  .territorioNome small { display:block; color:var(--tenue); font-weight:700; }
+  .territorioSeiTu { background:var(--giallo); color:var(--notte); font-weight:900; font-size:.78rem; padding:3px 8px; border-radius:999px; white-space:nowrap; }
+  .territorioPunti { font-weight:900; color:var(--giallo); white-space:nowrap; }
+  .territorioAdmin button { min-height:40px; min-width:44px; padding:6px 8px; border-radius:999px; font-family:var(--testo); font-weight:900; cursor:pointer; background:transparent; }
+  .territorioAdmin .terrMeno { border:2px solid #FF7AA8; color:#FFB3C9; }
+  .territorioAdmin .terrPiu { border:2px solid #7BE495; color:#B9F5C8; }
+  .territorioAdmin button:disabled { opacity:.45; cursor:default; }
+  #territorioDialog { border:3px solid var(--giallo); border-radius:24px; padding:22px; width:min(92vw,520px); max-height:88vh; color:var(--notte); background:#fff; box-shadow:0 24px 70px rgba(0,0,0,.5); }
+  #territorioDialog::backdrop { background:rgba(3,14,43,.72); }
+  #territorioDialog h2 { margin:0 0 6px; font-family:var(--display); font-size:2.4rem; line-height:1; }
+  #territorioDialog p { margin:0 0 14px; font-weight:600; line-height:1.35; }
+  #territorioCerca { width:100%; box-sizing:border-box; padding:13px 14px; border:2px solid #35579A; border-radius:12px; font-family:var(--testo); font-size:1.05rem; color:var(--notte); background:#fff; margin-bottom:12px; }
+  #territorioOpzioni { overflow-y:auto; max-height:46vh; display:grid; gap:14px; padding-right:2px; }
+  .territorioGruppo h3 { margin:0 0 8px; font-size:1rem; text-transform:uppercase; letter-spacing:.05em; color:#35579A; }
+  .territorioScelte { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .territorioScelte button { min-height:52px; padding:9px 10px; border:2px solid #35579A; border-radius:14px; background:#EEF3FF; color:var(--notte); font-family:var(--testo); font-weight:800; font-size:.98rem; cursor:pointer; overflow-wrap:anywhere; }
+  .territorioScelte button:active { background:var(--giallo); }
+  #territorioNonOra { margin-top:16px; width:100%; min-height:52px; border:3px solid var(--notte); border-radius:999px; background:#fff; color:var(--notte); font-family:var(--testo); font-size:1.1rem; font-weight:800; cursor:pointer; }
+  @media (max-width:380px) { .territorioScelte { grid-template-columns:1fr; } }
+  #territoriMostraTutti { margin-top:12px; width:100%; min-height:48px; border:2px solid var(--giallo); border-radius:999px; background:transparent; color:var(--giallo); font-family:var(--testo); font-size:1rem; font-weight:800; cursor:pointer; }
+  #territorioAggiungiApri { margin-top:12px; width:100%; min-height:52px; border:3px dashed #35579A; border-radius:999px; background:#EEF3FF; color:var(--notte); font-family:var(--testo); font-size:1.05rem; font-weight:800; cursor:pointer; }
+  #territorioAggiungi { margin-top:12px; padding:14px; border:2px solid #35579A; border-radius:16px; background:#F7FAFF; }
+  #territorioAggiungi label { display:block; font-weight:800; margin:0 0 6px; }
+  #territorioNuovoNome, #territorioNuovoTipo { width:100%; box-sizing:border-box; padding:12px; border:2px solid #35579A; border-radius:12px; font-family:var(--testo); font-size:1.05rem; color:var(--notte); background:#fff; margin-bottom:10px; }
+  #territorioAggiungiInvia { width:100%; min-height:52px; border:3px solid var(--notte); border-radius:999px; background:var(--giallo); color:var(--notte); font-family:var(--testo); font-size:1.1rem; font-weight:900; cursor:pointer; }
+  #territorioAggiungiInvia:disabled { opacity:.55; cursor:default; }
+  #territorioAggiungiStato { margin:10px 0 0; font-weight:800; color:#8A1F3D; }
+  #territorioAggiungiStato:empty { display:none; }
+  #territorioSimile { margin-top:10px; display:grid; gap:8px; }
+  #territorioSimile button { min-height:48px; border:2px solid #35579A; border-radius:999px; background:#fff; color:var(--notte); font-family:var(--testo); font-weight:800; cursor:pointer; padding:8px 14px; }
+  #territoriAdminSezione { max-width:520px; margin:26px auto 6px; padding:0 16px; text-align:left; }
+  .territoriAdminBox { border:2px solid #FF7AA8; border-radius:22px; background:rgba(7,34,92,.82); padding:18px 16px; box-shadow:0 10px 28px rgba(0,0,0,.32); }
+  .territoriAdminBox h2 { margin:0 0 12px; font-family:var(--display); font-size:2rem; line-height:1.05; color:#fff; }
+  #territoriAdminStato { margin:0 0 10px; color:#FFD7E4; font-weight:800; }
+  #territoriAdminStato:empty { display:none; }
+  .territorioAdminRiga { display:grid; gap:4px; padding:12px; margin-bottom:10px; border:1px solid rgba(255,122,168,.65); border-radius:16px; background:rgba(14,53,133,.72); color:#fff; }
+  .territorioAdminRiga small { color:var(--tenue); font-weight:700; }
+  .territorioAdminElimina { justify-self:start; min-height:44px; padding:8px 20px; border:2px solid #FF7AA8; border-radius:999px; background:transparent; color:#FFB3C9; font-family:var(--testo); font-weight:900; cursor:pointer; }
+  .territorioAdminElimina:disabled { opacity:.5; cursor:default; }
+  #territoriAdminVuoto { margin:0; color:var(--tenue); font-weight:700; }
+
 </style>
 </head>
 <body>
@@ -462,7 +528,11 @@ else badgeInit();
       <div class="autoreCondivisa"></div>
       <button type="button" id="ascoltaCondivisa">▶ Premi per ascoltare</button>
     </div>
-    <a id="vaiClassifica" href="#classifica" aria-label="Vai alla classifica delle canzoni"><span aria-hidden="true">🏆</span> CLASSIFICA <small>scorri e vota</small> <span class="frecciaClassifica" aria-hidden="true">↓</span></a>
+    <div class="homeTasti">
+      <a id="vaiClassifica" href="#classifica" aria-label="Vai alla classifica delle canzoni"><span aria-hidden="true">🏆</span> CLASSIFICA <small>scorri e vota</small> <span class="frecciaClassifica" aria-hidden="true">↓</span></a>
+      <a id="vaiTerritori" href="#territoriSezione" aria-label="Vai alla Guera dei Quartieri e dei Comuni"><span aria-hidden="true">⚔️</span> GUERA DEI QUARTIERI <span class="frecciaTerritori" aria-hidden="true">↓</span></a>
+    </div>
+    <p id="territoriHome" aria-live="polite"></p>
 
     <div id="reazioni" aria-label="Reazioni live alla canzone">
       <p id="reazioniTitolo">Come la senti?</p>
@@ -525,6 +595,47 @@ else badgeInit();
     <p id="dedicheAdminStato" aria-live="polite"></p>
     <div id="dedicheAdminLista"></div>
     <p id="dedicheAdminVuoto">Nessuna dedica attiva</p>
+  </div>
+</section>
+
+<section id="territoriSezione" aria-label="Guera dei Quartieri e dei Comuni">
+  <div class="territoriBox">
+    <h2>⚔️ Guera dei Quartieri e dei Comuni</h2>
+    <p id="territoriSotto">Difendi la tua bandiera: ogni voto vale 3 punti, ogni dedica 5, ogni reazione 1 per il tuo quartiere o comune.</p>
+    <p id="territoriMio" aria-live="polite"></p>
+    <button type="button" id="territoriScegli">🏳️ Scegli la tua bandiera</button>
+    <ol id="territoriLista"></ol>
+    <button type="button" id="territoriMostraTutti" hidden></button>
+  </div>
+</section>
+<dialog id="territorioDialog" aria-labelledby="territorioTit">
+  <h2 id="territorioTit">Di dove sei?</h2>
+  <p>Scegli il tuo quartiere di Verona o il tuo comune: voti, dediche e reazioni faranno punti per la tua bandiera. Puoi cambiarla una sola volta.</p>
+  <input id="territorioCerca" type="search" placeholder="Cerca quartiere, comune o frazione…" autocomplete="off" aria-label="Cerca quartiere, comune o frazione">
+  <div id="territorioOpzioni"></div>
+  <button type="button" id="territorioAggiungiApri">➕ Il mio posto non c'è: aggiungilo</button>
+  <div id="territorioAggiungi" hidden>
+    <label for="territorioNuovoNome">Nome del posto</label>
+    <input id="territorioNuovoNome" type="text" maxlength="40" placeholder="Es. la tua frazione o il tuo quartiere" autocomplete="off">
+    <label for="territorioNuovoTipo">Che cos'è?</label>
+    <select id="territorioNuovoTipo">
+      <option value="Frazione">Frazione</option>
+      <option value="Quartiere">Quartiere</option>
+      <option value="Comune">Comune</option>
+    </select>
+    <button type="button" id="territorioAggiungiInvia">Aggiungi e difendilo 🏳️</button>
+    <p id="territorioAggiungiStato" aria-live="polite"></p>
+    <div id="territorioSimile"></div>
+  </div>
+  <button type="button" id="territorioNonOra">Non ora</button>
+</dialog>
+
+<section id="territoriAdminSezione" aria-label="Territori aggiunti dagli utenti solo admin" hidden>
+  <div class="territoriAdminBox">
+    <h2 id="territoriAdminTitolo">🏳️ Posti aggiunti dagli utenti (solo admin): 0</h2>
+    <p id="territoriAdminStato" aria-live="polite"></p>
+    <div id="territoriAdminLista"></div>
+    <p id="territoriAdminVuoto">Nessun posto aggiunto dagli utenti</p>
   </div>
 </section>
 <section id="badgeSezione" aria-label="I tuoi badge QLV Radio">
@@ -654,6 +765,583 @@ function seguiCondivisioni() {
       function () { seguendoCondivisioni = false; });
   } catch (e) { seguendoCondivisioni = false; }
 }
+
+// ---------- Sfida Comuni e Quartieri ----------
+// Bandiera scelta una volta (+ un solo cambio) in localStorage; punti su
+// Firebase territori/{id}: voto +3, dedica +5, reazione +1.
+// Pubblico: posizioni senza numeri. Admin: punti e correzioni ±1 col codice.
+var TERRITORI = [
+  { id:'centro-storico', nome:'Centro Storico', tipo:'Quartiere di Verona' },
+  { id:'veronetta', nome:'Veronetta', tipo:'Quartiere di Verona' },
+  { id:'san-zeno', nome:'San Zeno', tipo:'Quartiere di Verona' },
+  { id:'borgo-trento', nome:'Borgo Trento', tipo:'Quartiere di Verona' },
+  { id:'borgo-roma', nome:'Borgo Roma', tipo:'Quartiere di Verona' },
+  { id:'borgo-venezia', nome:'Borgo Venezia', tipo:'Quartiere di Verona' },
+  { id:'borgo-milano', nome:'Borgo Milano', tipo:'Quartiere di Verona' },
+  { id:'santa-lucia', nome:'Santa Lucia', tipo:'Quartiere di Verona' },
+  { id:'golosine', nome:'Golosine', tipo:'Quartiere di Verona' },
+  { id:'chievo', nome:'Chievo', tipo:'Quartiere di Verona' },
+  { id:'quinzano', nome:'Quinzano', tipo:'Quartiere di Verona' },
+  { id:'montorio', nome:'Montorio', tipo:'Quartiere di Verona' },
+  { id:'borgo-nuovo', nome:'Borgo Nuovo', tipo:'Quartiere di Verona' },
+  { id:'cadidavid', nome:'Cadidavid', tipo:'Quartiere di Verona' },
+  { id:'san-michele', nome:'San Michele', tipo:'Quartiere di Verona' },
+  { id:'porto-san-pancrazio', nome:'Porto San Pancrazio', tipo:'Quartiere di Verona' },
+  { id:'affi', nome:'Affi', tipo:'Comune' },
+  { id:'albaredo-d-adige', nome:'Albaredo d\'Adige', tipo:'Comune' },
+  { id:'angiari', nome:'Angiari', tipo:'Comune' },
+  { id:'arcole', nome:'Arcole', tipo:'Comune' },
+  { id:'badia-calavena', nome:'Badia Calavena', tipo:'Comune' },
+  { id:'bardolino', nome:'Bardolino', tipo:'Comune' },
+  { id:'belfiore', nome:'Belfiore', tipo:'Comune' },
+  { id:'bevilacqua', nome:'Bevilacqua', tipo:'Comune' },
+  { id:'bonavigo', nome:'Bonavigo', tipo:'Comune' },
+  { id:'boschi-sant-anna', nome:'Boschi Sant\'Anna', tipo:'Comune' },
+  { id:'bosco-chiesanuova', nome:'Bosco Chiesanuova', tipo:'Comune' },
+  { id:'bovolone', nome:'Bovolone', tipo:'Comune' },
+  { id:'brentino-belluno', nome:'Brentino Belluno', tipo:'Comune' },
+  { id:'brenzone-sul-garda', nome:'Brenzone sul Garda', tipo:'Comune' },
+  { id:'bussolengo', nome:'Bussolengo', tipo:'Comune' },
+  { id:'buttapietra', nome:'Buttapietra', tipo:'Comune' },
+  { id:'caldiero', nome:'Caldiero', tipo:'Comune' },
+  { id:'caprino-veronese', nome:'Caprino Veronese', tipo:'Comune' },
+  { id:'casaleone', nome:'Casaleone', tipo:'Comune' },
+  { id:'castagnaro', nome:'Castagnaro', tipo:'Comune' },
+  { id:'castel-d-azzano', nome:'Castel d\'Azzano', tipo:'Comune' },
+  { id:'castelnuovo-del-garda', nome:'Castelnuovo del Garda', tipo:'Comune' },
+  { id:'cavaion-veronese', nome:'Cavaion Veronese', tipo:'Comune' },
+  { id:'cazzano-di-tramigna', nome:'Cazzano di Tramigna', tipo:'Comune' },
+  { id:'cerea', nome:'Cerea', tipo:'Comune' },
+  { id:'cerro-veronese', nome:'Cerro Veronese', tipo:'Comune' },
+  { id:'cologna-veneta', nome:'Cologna Veneta', tipo:'Comune' },
+  { id:'colognola-ai-colli', nome:'Colognola ai Colli', tipo:'Comune' },
+  { id:'concamarise', nome:'Concamarise', tipo:'Comune' },
+  { id:'costermano', nome:'Costermano', tipo:'Comune' },
+  { id:'dolce', nome:'Dolcè', tipo:'Comune' },
+  { id:'erbezzo', nome:'Erbezzo', tipo:'Comune' },
+  { id:'erbe', nome:'Erbé', tipo:'Comune' },
+  { id:'ferrara-di-monte-baldo', nome:'Ferrara di Monte Baldo', tipo:'Comune' },
+  { id:'fumane', nome:'Fumane', tipo:'Comune' },
+  { id:'garda', nome:'Garda', tipo:'Comune' },
+  { id:'gazzo-veronese', nome:'Gazzo Veronese', tipo:'Comune' },
+  { id:'grezzana', nome:'Grezzana', tipo:'Comune' },
+  { id:'illasi', nome:'Illasi', tipo:'Comune' },
+  { id:'isola-rizza', nome:'Isola Rizza', tipo:'Comune' },
+  { id:'isola-della-scala', nome:'Isola della Scala', tipo:'Comune' },
+  { id:'lavagno', nome:'Lavagno', tipo:'Comune' },
+  { id:'lazise', nome:'Lazise', tipo:'Comune' },
+  { id:'legnago', nome:'Legnago', tipo:'Comune' },
+  { id:'malcesine', nome:'Malcesine', tipo:'Comune' },
+  { id:'marano-di-valpolicella', nome:'Marano di Valpolicella', tipo:'Comune' },
+  { id:'mezzane-di-sotto', nome:'Mezzane di Sotto', tipo:'Comune' },
+  { id:'minerbe', nome:'Minerbe', tipo:'Comune' },
+  { id:'montecchia-di-crosara', nome:'Montecchia di Crosara', tipo:'Comune' },
+  { id:'monteforte-d-alpone', nome:'Monteforte d\'Alpone', tipo:'Comune' },
+  { id:'mozzecane', nome:'Mozzecane', tipo:'Comune' },
+  { id:'negrar-di-valpolicella', nome:'Negrar di Valpolicella', tipo:'Comune' },
+  { id:'nogara', nome:'Nogara', tipo:'Comune' },
+  { id:'nogarole-rocca', nome:'Nogarole Rocca', tipo:'Comune' },
+  { id:'oppeano', nome:'Oppeano', tipo:'Comune' },
+  { id:'palu', nome:'Palù', tipo:'Comune' },
+  { id:'pastrengo', nome:'Pastrengo', tipo:'Comune' },
+  { id:'pescantina', nome:'Pescantina', tipo:'Comune' },
+  { id:'peschiera-del-garda', nome:'Peschiera del Garda', tipo:'Comune' },
+  { id:'povegliano-veronese', nome:'Povegliano Veronese', tipo:'Comune' },
+  { id:'pressana', nome:'Pressana', tipo:'Comune' },
+  { id:'rivoli-veronese', nome:'Rivoli Veronese', tipo:'Comune' },
+  { id:'ronco-all-adige', nome:'Ronco all\'Adige', tipo:'Comune' },
+  { id:'ronca', nome:'Roncà', tipo:'Comune' },
+  { id:'roverchiara', nome:'Roverchiara', tipo:'Comune' },
+  { id:'roveredo-di-gua', nome:'Roveredo di Guà', tipo:'Comune' },
+  { id:'rovere-veronese', nome:'Roveré Veronese', tipo:'Comune' },
+  { id:'salizzole', nome:'Salizzole', tipo:'Comune' },
+  { id:'san-bonifacio', nome:'San Bonifacio', tipo:'Comune' },
+  { id:'san-giovanni-ilarione', nome:'San Giovanni Ilarione', tipo:'Comune' },
+  { id:'san-giovanni-lupatoto', nome:'San Giovanni Lupatoto', tipo:'Comune' },
+  { id:'san-martino-buon-albergo', nome:'San Martino Buon Albergo', tipo:'Comune' },
+  { id:'san-mauro-di-saline', nome:'San Mauro di Saline', tipo:'Comune' },
+  { id:'san-pietro-di-morubio', nome:'San Pietro di Morubio', tipo:'Comune' },
+  { id:'san-pietro-in-cariano', nome:'San Pietro in Cariano', tipo:'Comune' },
+  { id:'san-zeno-di-montagna', nome:'San Zeno di Montagna', tipo:'Comune' },
+  { id:'sanguinetto', nome:'Sanguinetto', tipo:'Comune' },
+  { id:'sant-ambrogio-di-valpolicella', nome:'Sant\'Ambrogio di Valpolicella', tipo:'Comune' },
+  { id:'sant-anna-d-alfaedo', nome:'Sant\'Anna d\'Alfaedo', tipo:'Comune' },
+  { id:'selva-di-progno', nome:'Selva di Progno', tipo:'Comune' },
+  { id:'soave', nome:'Soave', tipo:'Comune' },
+  { id:'sommacampagna', nome:'Sommacampagna', tipo:'Comune' },
+  { id:'sona', nome:'Sona', tipo:'Comune' },
+  { id:'sorga', nome:'Sorgà', tipo:'Comune' },
+  { id:'terrazzo', nome:'Terrazzo', tipo:'Comune' },
+  { id:'torri-del-benaco', nome:'Torri del Benaco', tipo:'Comune' },
+  { id:'tregnago', nome:'Tregnago', tipo:'Comune' },
+  { id:'trevenzuolo', nome:'Trevenzuolo', tipo:'Comune' },
+  { id:'valeggio-sul-mincio', nome:'Valeggio sul Mincio', tipo:'Comune' },
+  { id:'velo-veronese', nome:'Velo Veronese', tipo:'Comune' },
+  { id:'verona', nome:'Verona', tipo:'Comune' },
+  { id:'veronella', nome:'Veronella', tipo:'Comune' },
+  { id:'vestenanova', nome:'Vestenanova', tipo:'Comune' },
+  { id:'vigasio', nome:'Vigasio', tipo:'Comune' },
+  { id:'villa-bartolomea', nome:'Villa Bartolomea', tipo:'Comune' },
+  { id:'villafranca-di-verona', nome:'Villafranca di Verona', tipo:'Comune' },
+  { id:'zevio', nome:'Zevio', tipo:'Comune' },
+  { id:'zimella', nome:'Zimella', tipo:'Comune' }
+];
+var territorioPunti = {}, territorioSeguendo = false;
+var territoriCustom = {};      // id -> {nome, tipo, ts} aggiunti dagli utenti
+var territoriNascosti = {};    // id -> true (eliminati da Grande Capo)
+var territoriCustomCaricati = false;
+var territoriEspansa = false;  // classifica: prime 20, poi tutte su richiesta
+var territorioSceltaDaGuera = false; // modale aperta dal tasto homepage Guera
+var TERRITORI_VISIBILI = 20;
+function territoriCustomVisibili() {
+  return Object.keys(territoriCustom).filter(function (id) {
+    var c = territoriCustom[id];
+    return c && c.nome && !territoriNascosti[id];
+  }).sort(function (a, b) { return (territoriCustom[a].ts || 0) - (territoriCustom[b].ts || 0); })
+  .map(function (id) {
+    var c = territoriCustom[id];
+    return { id: id, nome: String(c.nome), tipo: (c.tipo || 'Frazione') + ' · aggiunto da voi', custom: true };
+  });
+}
+function tuttiTerritori() { return TERRITORI.concat(territoriCustomVisibili()); }
+function territorioDi(id) {
+  if (!id) return null;
+  var tutti = tuttiTerritori();
+  for (var i = 0; i < tutti.length; i++) if (tutti[i].id === id) return tutti[i];
+  // Posto aggiunto non ancora caricato da Firebase: non perdere la bandiera.
+  if (!territoriCustomCaricati && id.indexOf('custom-') === 0)
+    return { id: id, nome: 'Il tuo posto', tipo: 'Aggiunto da voi', custom: true };
+  return null;
+}
+function mioTerritorioId() {
+  try { var id = localStorage.getItem('qlvTerritorio') || ''; return territorioDi(id) ? id : ''; }
+  catch (e) { return ''; }
+}
+function cambiBandiera() {
+  try { return Number(localStorage.getItem('qlvTerritorioCambi')) || 0; } catch (e) { return 0; }
+}
+function controllaBandieraEliminata() {
+  // Se Grande Capo ha eliminato il posto scelto: libera la bandiera
+  // (cambio azzerato) e invita a riscegliere.
+  if (!territoriCustomCaricati) return;
+  var id = '';
+  try { id = localStorage.getItem('qlvTerritorio') || ''; } catch (e) {}
+  if (id && !territorioDi(id)) {
+    try {
+      localStorage.removeItem('qlvTerritorio');
+      localStorage.removeItem('qlvTerritorioCambi');
+      localStorage.removeItem('qlvTerritorioRimandata');
+    } catch (e) {}
+    renderTerritori();
+    setTimeout(function () { if (!mioTerritorioId()) apriSceltaTerritorio(); }, 800);
+  }
+}
+function puntiTerritorio(n) {
+  var id = mioTerritorioId();
+  if (!db || !id || !(n > 0)) return; // senza bandiera: tutto come prima, nessun punto
+  try {
+    db.ref('territori/' + id).transaction(function (v) { return Math.max(0, Number(v) || 0) + n; })
+      .catch(function () {});
+  } catch (e) {}
+}
+function renderTerritori() {
+  var lista = document.getElementById('territoriLista');
+  var mioEl = document.getElementById('territoriMio');
+  var scegli = document.getElementById('territoriScegli');
+  var mostra = document.getElementById('territoriMostraTutti');
+  if (!lista) return;
+  var mio = mioTerritorioId(), mioT = territorioDi(mio);
+  if (mioEl) mioEl.textContent = mioT
+    ? 'La tua bandiera: ' + mioT.nome + (cambiBandiera() >= 1 ? ' (bandiera definitiva)' : ' (puoi cambiarla una volta)')
+    : 'Non hai ancora una bandiera: scegli da dove sei e difendila!';
+  if (scegli) {
+    scegli.textContent = !mioT ? '🏳️ Scegli la tua bandiera'
+      : (cambiBandiera() >= 1 ? '🏳️ Bandiera definitiva: ' + mioT.nome : '🔁 Cambia bandiera (una volta)');
+    scegli.disabled = !!mioT && cambiBandiera() >= 1;
+  }
+  var ordinati = tuttiTerritori().map(function (t, i) {
+    return { t: t, i: i, punti: Math.max(0, Number(territorioPunti[t.id]) || 0) };
+  }).sort(function (a, b) { return b.punti - a.punti || a.i - b.i; });
+  ordinati.forEach(function (r, pos) { r.pos = pos; });
+  var daMostrare = territoriEspansa ? ordinati : ordinati.slice(0, TERRITORI_VISIBILI);
+  // La propria bandiera si vede sempre, anche fuori dalle prime posizioni.
+  if (!territoriEspansa && mio) {
+    var mia = null;
+    ordinati.forEach(function (r) { if (r.t.id === mio) mia = r; });
+    if (mia && mia.pos >= TERRITORI_VISIBILI) daMostrare = daMostrare.concat([mia]);
+  }
+  lista.innerHTML = '';
+  daMostrare.forEach(function (r) {
+    var li = document.createElement('li');
+    li.className = 'territorioRiga' + (r.t.id === mio ? ' mio' : '');
+    var p = document.createElement('span'); p.className = 'territorioPos';
+    p.textContent = (r.pos + 1) + '°'; li.appendChild(p);
+    var nome = document.createElement('span'); nome.className = 'territorioNome';
+    nome.textContent = r.t.nome;
+    var tipo = document.createElement('small'); tipo.textContent = r.t.tipo; nome.appendChild(tipo);
+    li.appendChild(nome);
+    if (r.t.id === mio) {
+      var sei = document.createElement('span'); sei.className = 'territorioSeiTu';
+      sei.textContent = 'SEI TU'; li.appendChild(sei);
+    }
+    if (isAdmin) { // punti e correzioni solo per Grande Capo
+      var punti = document.createElement('span'); punti.className = 'territorioPunti';
+      punti.textContent = r.punti + ' pt'; li.appendChild(punti);
+      var admin = document.createElement('span'); admin.className = 'territorioAdmin';
+      var meno = document.createElement('button'); meno.type = 'button'; meno.className = 'terrMeno';
+      meno.textContent = '−1'; meno.disabled = r.punti <= 0;
+      meno.setAttribute('aria-label', 'Togli 1 punto a ' + r.t.nome);
+      meno.onclick = function () { correggiPuntiTerritorio(r.t, -1, meno); };
+      var piu = document.createElement('button'); piu.type = 'button'; piu.className = 'terrPiu';
+      piu.textContent = '+1'; piu.setAttribute('aria-label', 'Aggiungi 1 punto a ' + r.t.nome);
+      piu.onclick = function () { correggiPuntiTerritorio(r.t, 1, piu); };
+      admin.appendChild(meno); admin.appendChild(piu); li.appendChild(admin);
+    }
+    lista.appendChild(li);
+  });
+  if (mostra) {
+    mostra.hidden = ordinati.length <= TERRITORI_VISIBILI;
+    mostra.textContent = territoriEspansa
+      ? 'Mostra solo i primi ' + TERRITORI_VISIBILI
+      : 'Mostra tutti i ' + ordinati.length + ' territori ⚔️';
+  }
+  var home = document.getElementById('territoriHome');
+  if (home) {
+    // Assaggio homepage: primi 3 territori (posizioni, niente numeri
+    // per il pubblico) + proprio territorio se scelto.
+    home.innerHTML = '';
+    var top = document.createElement('span'); top.className = 'thTop';
+    top.textContent = '⚔️ ' + ordinati.slice(0, 3).map(function (r) {
+      return (r.pos + 1) + '° ' + r.t.nome;
+    }).join(' · ');
+    home.appendChild(top);
+    var mioHome = document.createElement('span'); mioHome.className = 'thMio';
+    if (mioT) {
+      var miaPos = null;
+      ordinati.forEach(function (r) { if (r.t.id === mio) miaPos = r.pos; });
+      mioHome.textContent = 'La tua bandiera: ' + mioT.nome +
+        (miaPos !== null ? ' (' + (miaPos + 1) + '°)' : '');
+    } else {
+      mioHome.textContent = 'Scegli la tua bandiera e difendila!';
+    }
+    home.appendChild(mioHome);
+  }
+  renderTerritoriAdmin();
+}
+function correggiPuntiTerritorio(t, delta, btn) {
+  if (!isAdmin || !db) return;
+  if (btn) btn.disabled = true;
+  codiceAdmin().then(function (codice) {
+    if (!codice) { if (btn) btn.disabled = false; return; }
+    db.ref('territori/' + t.id).transaction(function (v) {
+      return Math.max(0, (Number(v) || 0) + delta);
+    }, function () { setTimeout(function () { renderTerritori(); }, 300); });
+  }).catch(function () { if (btn) btn.disabled = false; });
+}
+function territoriAdminStato(testo) {
+  var el = document.getElementById('territoriAdminStato');
+  if (el) el.textContent = testo || '';
+}
+function renderTerritoriAdmin() {
+  var sezione = document.getElementById('territoriAdminSezione');
+  if (!sezione) return;
+  if (!isAdmin) { sezione.hidden = true; return; } // pubblico: nessuna lista, nessun elimina
+  sezione.hidden = false;
+  var lista = territoriCustomVisibili();
+  document.getElementById('territoriAdminTitolo').textContent =
+    '🏳️ Posti aggiunti dagli utenti (solo admin): ' + lista.length;
+  document.getElementById('territoriAdminVuoto').hidden = lista.length > 0;
+  var box = document.getElementById('territoriAdminLista');
+  box.innerHTML = '';
+  lista.slice().reverse().forEach(function (t) { // più recenti prima
+    var riga = document.createElement('div'); riga.className = 'territorioAdminRiga';
+    var nome = document.createElement('b'); nome.textContent = t.nome; riga.appendChild(nome);
+    var meta = document.createElement('small');
+    var ts = (territoriCustom[t.id] || {}).ts;
+    meta.textContent = t.tipo + ' · ' + (Math.max(0, Number(territorioPunti[t.id]) || 0)) + ' pt' +
+      (ts ? ' · aggiunto il ' + new Date(ts).toLocaleDateString('it-IT') : '');
+    riga.appendChild(meta);
+    var elimina = document.createElement('button');
+    elimina.type = 'button'; elimina.className = 'territorioAdminElimina'; elimina.textContent = 'Elimina';
+    elimina.onclick = function () { eliminaTerritorioCustom(t, elimina); };
+    riga.appendChild(elimina);
+    box.appendChild(riga);
+  });
+}
+function eliminaTerritorioCustom(t, btn) {
+  if (!isAdmin) return;
+  if (!window.confirm('Eliminare il posto "' + t.nome + '"? Sparisce da classifica e scelta.')) return;
+  if (btn) btn.disabled = true;
+  codiceAdmin().then(function (codice) {
+    if (!codice) { if (btn) btn.disabled = false; return null; }
+    if (!db) throw new Error('db');
+    // Come le dediche: prova privata del codice, poi marcatore pubblico.
+    return db.ref('territori-prova/' + t.id).set(codice).then(function () {
+      return db.ref('territori-nascosti/' + t.id).set(true);
+    });
+  }).then(function (esito) {
+    if (esito === null) return;
+    territoriNascosti[t.id] = true;
+    territoriAdminStato('Posto eliminato: ' + t.nome);
+    controllaBandieraEliminata();
+    renderTerritori();
+    renderSceltaTerritorio();
+  }).catch(function () {
+    if (btn) btn.disabled = false;
+    territoriAdminStato('Regole non ancora aggiornate: posto non eliminato.');
+  });
+}
+function seguiTerritori() {
+  if (!db || territorioSeguendo) { renderTerritori(); return; }
+  territorioSeguendo = true;
+  try {
+    db.ref('territori').on('value', function (s) {
+      territorioPunti = s.val() || {}; renderTerritori();
+    }, function () { territorioSeguendo = false; renderTerritori(); });
+    db.ref('territori-custom').on('value', function (s) {
+      territoriCustom = s.val() || {};
+      territoriCustomCaricati = true;
+      controllaBandieraEliminata();
+      renderTerritori(); renderSceltaTerritorio();
+    }, function () { territoriCustomCaricati = true; renderTerritori(); });
+    db.ref('territori-nascosti').on('value', function (s) {
+      territoriNascosti = s.val() || {};
+      controllaBandieraEliminata();
+      renderTerritori(); renderSceltaTerritorio();
+    }, function () { /* regole vecchie: nessun marcatore, sito invariato */ });
+  } catch (e) { territorioSeguendo = false; renderTerritori(); }
+}
+function normalizzaTesto(t) {
+  return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+function normalizzaNomeTerritorio(t) {
+  return normalizzaTesto(t).replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function slugTerritorio(nome) {
+  return normalizzaNomeTerritorio(nome).replace(/\s+/g, '-').slice(0, 32).replace(/-+$/, '');
+}
+function distanzaTesto(a, b) {
+  var m = a.length, n = b.length, d = [], i, j;
+  for (i = 0; i <= m; i++) { d[i] = [i]; }
+  for (j = 0; j <= n; j++) d[0][j] = j;
+  for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1,
+      d[i - 1][j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+  }
+  return d[m][n];
+}
+function territorioSimile(nome) {
+  var q = normalizzaNomeTerritorio(nome), esatto = null, simile = null;
+  tuttiTerritori().forEach(function (t) {
+    var tn = normalizzaNomeTerritorio(t.nome);
+    if (tn === q) esatto = t;
+    else if (!simile && q.length >= 4 &&
+      (tn.indexOf(q) > -1 || q.indexOf(tn) > -1 || distanzaTesto(q, tn) <= 2)) simile = t;
+  });
+  return { esatto: esatto, simile: simile };
+}
+function validaNomeTerritorio(nome) {
+  if (nome.length < 2 || nome.length > 40) return 'Il nome deve avere da 2 a 40 caratteri.';
+  if (/https?:|www\.|\.(it|com|net|org|eu|io|me|tv|info|biz|xyz)\b/i.test(nome))
+    return 'Niente link nel nome del posto, grazie.';
+  if (/\d[\d\s.\-]{4,}\d/.test(nome) || nome.replace(/\D/g, '').length >= 6)
+    return 'Niente numeri di telefono nel nome del posto, grazie.';
+  if (typeof testoDedicaPulito === 'function' && !testoDedicaPulito(nome))
+    return 'Facciamo i bravi: cambia qualche parola e riprova.';
+  return '';
+}
+function territorioAggiungiStato(testo) {
+  var el = document.getElementById('territorioAggiungiStato');
+  if (el) el.textContent = testo || '';
+}
+function aggiungiTerritorioCustom(confermaSimile) {
+  var nomeEl = document.getElementById('territorioNuovoNome');
+  var tipoEl = document.getElementById('territorioNuovoTipo');
+  var invia = document.getElementById('territorioAggiungiInvia');
+  var simileBox = document.getElementById('territorioSimile');
+  var nome = String(nomeEl.value || '').replace(/\s+/g, ' ').trim();
+  var tipo = tipoEl.value;
+  if (simileBox) simileBox.innerHTML = '';
+  var errore = validaNomeTerritorio(nome);
+  if (errore) { territorioAggiungiStato(errore); return; }
+  var controllo = territorioSimile(nome);
+  if (controllo.esatto) {
+    territorioAggiungiStato('Esiste già: ' + controllo.esatto.nome + ' (' + controllo.esatto.tipo + '). Sceglilo dalla lista!');
+    if (simileBox) {
+      var usa = document.createElement('button'); usa.type = 'button';
+      usa.textContent = '🏳️ Usa ' + controllo.esatto.nome;
+      usa.onclick = function () { scegliTerritorio(controllo.esatto); };
+      simileBox.appendChild(usa);
+    }
+    return;
+  }
+  if (controllo.simile && !confermaSimile) {
+    territorioAggiungiStato('Intendevi ' + controllo.simile.nome + '?');
+    if (simileBox) {
+      var usa2 = document.createElement('button'); usa2.type = 'button';
+      usa2.textContent = '🏳️ Usa ' + controllo.simile.nome;
+      usa2.onclick = function () { scegliTerritorio(controllo.simile); };
+      var comunque = document.createElement('button'); comunque.type = 'button';
+      comunque.textContent = 'No, aggiungi "' + nome + '"';
+      comunque.onclick = function () { aggiungiTerritorioCustom(true); };
+      simileBox.appendChild(usa2); simileBox.appendChild(comunque);
+    }
+    return;
+  }
+  var ultimo = 0;
+  try { ultimo = Number(localStorage.getItem('qlvTerritorioAggiuntoTs')) || 0; } catch (e) {}
+  if (Date.now() - ultimo < 24 * 60 * 60 * 1000) {
+    territorioAggiungiStato('Hai già aggiunto un posto oggi: riprova domani.');
+    return;
+  }
+  if (!db) { territorioAggiungiStato('Posti non ancora attivi, riprova più tardi.'); return; }
+  var id = 'custom-' + slugTerritorio(nome);
+  if (territoriNascosti[id]) {
+    territorioAggiungiStato('Questo posto non è disponibile. Scegline un altro dalla lista.');
+    return;
+  }
+  invia.disabled = true;
+  territorioAggiungiStato('Aggiungo ' + nome + '…');
+  db.ref('territori-custom/' + id).set({ nome: nome, tipo: tipo, ts: Date.now() })
+    .then(function () {
+      try { localStorage.setItem('qlvTerritorioAggiuntoTs', String(Date.now())); } catch (e) {}
+      territoriCustom[id] = { nome: nome, tipo: tipo, ts: Date.now() };
+      territoriCustomCaricati = true;
+      invia.disabled = false;
+      territorioAggiungiStato('');
+      var nuovo = territorioDi(id);
+      renderTerritori(); renderSceltaTerritorio();
+      if (nuovo && (!mioTerritorioId() || cambiBandiera() < 1)) scegliTerritorio(nuovo);
+      else window.alert('Posto aggiunto: ' + nome + '. Ora è in classifica per tutti!');
+    })
+    .catch(function () {
+      invia.disabled = false;
+      territorioAggiungiStato('Non è stato possibile aggiungerlo: forse esiste già o le regole non sono ancora attive.');
+    });
+}
+function renderSceltaTerritorio() {
+  var box = document.getElementById('territorioOpzioni');
+  var cerca = document.getElementById('territorioCerca');
+  if (!box) return;
+  var q = normalizzaTesto(cerca ? cerca.value : '');
+  box.innerHTML = '';
+  var gruppi = [
+    { titolo: 'Quartieri di Verona', filtro: function (t) { return t.tipo === 'Quartiere di Verona'; } },
+    { titolo: 'Comuni della provincia (98)', filtro: function (t) { return t.tipo === 'Comune'; } },
+    { titolo: 'Posti aggiunti da voi', filtro: function (t) { return !!t.custom; } }
+  ];
+  gruppi.forEach(function (g) {
+    var gruppo = tuttiTerritori().filter(function (t) {
+      return g.filtro(t) && normalizzaTesto(t.nome).indexOf(q) > -1;
+    });
+    if (!gruppo.length) return;
+    var div = document.createElement('div'); div.className = 'territorioGruppo';
+    var h = document.createElement('h3'); h.textContent = g.titolo;
+    div.appendChild(h);
+    var scelte = document.createElement('div'); scelte.className = 'territorioScelte';
+    gruppo.forEach(function (t) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = t.nome;
+      b.onclick = function () { scegliTerritorio(t); };
+      scelte.appendChild(b);
+    });
+    div.appendChild(scelte); box.appendChild(div);
+  });
+  if (!box.children.length)
+    box.textContent = 'Nessun posto trovato. Controlla il nome o aggiungilo qui sotto! 👇';
+}
+function scrollTerritori() {
+  var destinazione = document.getElementById('territoriSezione');
+  if (!destinazione || !destinazione.scrollIntoView) return false;
+  var riduci = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  destinazione.scrollIntoView({ behavior: riduci ? 'auto' : 'smooth', block: 'start' });
+  try { history.replaceState(null, '', '#territoriSezione'); } catch (err) {}
+  return true;
+}
+function scrollTerritoriDopoModale() {
+  setTimeout(scrollTerritori, 60);
+}
+function apriSceltaTerritorio(daGuera) {
+  if (mioTerritorioId() && cambiBandiera() >= 1) {
+    if (daGuera === true) scrollTerritori();
+    return;
+  }
+  territorioSceltaDaGuera = daGuera === true;
+  renderSceltaTerritorio();
+  var dlg = document.getElementById('territorioDialog');
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  var cerca = document.getElementById('territorioCerca');
+  if (cerca) { cerca.value = ''; renderSceltaTerritorio(); }
+}
+function chiudiSceltaTerritorio() {
+  var dlg = document.getElementById('territorioDialog');
+  if (dlg.close) dlg.close(); else dlg.removeAttribute('open');
+}
+function scegliTerritorio(t) {
+  var attuale = mioTerritorioId();
+  var daGuera = territorioSceltaDaGuera;
+  if (attuale === t.id) {
+    territorioSceltaDaGuera = false;
+    chiudiSceltaTerritorio();
+    if (daGuera) scrollTerritoriDopoModale();
+    return;
+  }
+  if (attuale && cambiBandiera() >= 1) {
+    territorioSceltaDaGuera = false;
+    chiudiSceltaTerritorio();
+    if (daGuera) scrollTerritoriDopoModale();
+    return;
+  }
+  if (attuale && !window.confirm('Cambiare bandiera da ' + territorioDi(attuale).nome + ' a ' + t.nome + '? È il tuo unico cambio.')) return;
+  try {
+    localStorage.setItem('qlvTerritorio', t.id);
+    if (attuale) localStorage.setItem('qlvTerritorioCambi', String(cambiBandiera() + 1));
+    localStorage.removeItem('qlvTerritorioRimandata');
+  } catch (e) {}
+  territorioSceltaDaGuera = false;
+  chiudiSceltaTerritorio();
+  renderTerritori();
+  if (daGuera) scrollTerritoriDopoModale();
+}
+function avviaTerritori() {
+  renderTerritori();
+  seguiTerritori();
+  var scegli = document.getElementById('territoriScegli');
+  if (scegli) scegli.addEventListener('click', apriSceltaTerritorio);
+  var mostra = document.getElementById('territoriMostraTutti');
+  if (mostra) mostra.addEventListener('click', function () {
+    territoriEspansa = !territoriEspansa; renderTerritori();
+  });
+  var nonOra = document.getElementById('territorioNonOra');
+  if (nonOra) nonOra.addEventListener('click', function () {
+    var daGuera = territorioSceltaDaGuera;
+    territorioSceltaDaGuera = false;
+    try { localStorage.setItem('qlvTerritorioRimandata', String(Date.now())); } catch (e) {}
+    chiudiSceltaTerritorio();
+    if (daGuera) scrollTerritoriDopoModale();
+  });
+  var cerca = document.getElementById('territorioCerca');
+  if (cerca) cerca.addEventListener('input', renderSceltaTerritorio);
+  var apriAggiungi = document.getElementById('territorioAggiungiApri');
+  if (apriAggiungi) apriAggiungi.addEventListener('click', function () {
+    var form = document.getElementById('territorioAggiungi');
+    if (form) {
+      form.hidden = !form.hidden;
+      if (!form.hidden) document.getElementById('territorioNuovoNome').focus();
+    }
+  });
+  var inviaAggiungi = document.getElementById('territorioAggiungiInvia');
+  if (inviaAggiungi) inviaAggiungi.addEventListener('click', function () { aggiungiTerritorioCustom(false); });
+  // Prima visita: chiedi la bandiera, senza bloccare la radio.
+  // Se rimandata, riproponi con discrezione dopo 3 giorni.
+  if (!mioTerritorioId()) {
+    var rimandata = 0;
+    try { rimandata = Number(localStorage.getItem('qlvTerritorioRimandata')) || 0; } catch (e) {}
+    if (!rimandata || Date.now() - rimandata > 3 * 24 * 60 * 60 * 1000) {
+      setTimeout(function () { if (!mioTerritorioId()) apriSceltaTerritorio(); }, 1200);
+    }
+  }
+}
+
 var canzoneCondivisaIndice = -1;
 function apriCanzoneCondivisa() {
   var id = null;
@@ -1004,7 +1692,7 @@ function inviaReazione(tipo) {
       return (Number(v) || 0) + 1;
     }, function (err, ok) {
       if (err || !ok) segnaReazioniNonCollegate();
-      else { reazioneFirebaseOk = true; statoReazioni(''); }
+      else { reazioneFirebaseOk = true; statoReazioni(''); puntiTerritorio(1); }
     });
     var eventoRef = db.ref(nodoReazioniLive()).push();
     reazioneEventiVisti[eventoRef.key] = true;
@@ -1281,7 +1969,7 @@ document.getElementById('dedicaForm').addEventListener('submit', function (e) {
       mieDediche[songId] = Date.now();
       try { localStorage.setItem('qlvDediche', JSON.stringify(mieDediche)); } catch (err) {}
       statoEl.textContent = '💌 Dedica pubblicata! Esce a ogni passaggio per 24 ore.';
-      badgeEvento('dedica');
+      badgeEvento('dedica'); puntiTerritorio(5);
       setTimeout(function () { chiudiDedica(); invia.disabled = false; }, 1400);
     })
     .catch(function () {
@@ -1463,7 +2151,7 @@ function vota(n) {
     return gia ? Math.max(0, v - 1) : v + 1;
   }, function (err, ok) {
     if (err || !ok) return;
-    if (gia) delete mieVoti[id]; else { mieVoti[id] = true; inviaSuperVoto(id); badgeEvento('voto'); }
+    if (gia) delete mieVoti[id]; else { mieVoti[id] = true; inviaSuperVoto(id); badgeEvento('voto'); puntiTerritorio(3); }
     try { localStorage.setItem('qlvVoti', JSON.stringify(mieVoti)); } catch (e) {}
     aggiornaRighe();
   });
@@ -1604,6 +2292,7 @@ function avviaContatore() {
     db = firebase.database();
     avviaSuperVotiLive();
     avviaDediche();
+    avviaTerritori();
     if (reazioneSongId) seguiTotaliReazione();
     if (location.search.indexOf('admin') > -1) {
       document.getElementById('cont').hidden = false;
@@ -1743,6 +2432,15 @@ document.getElementById('vaiClassifica').addEventListener('click', function (e) 
     destinazione.scrollIntoView({ behavior: riduci ? 'auto' : 'smooth', block: 'start' });
     try { history.replaceState(null, '', '#classifica'); } catch (err) {}
   }
+});
+
+// Pulsante homepage Guera: senza bandiera apre "Di dove sei?",
+// con bandiera scrolla diretto alla classifica territori.
+var vaiTerritoriBtn = document.getElementById('vaiTerritori');
+if (vaiTerritoriBtn) vaiTerritoriBtn.addEventListener('click', function (e) {
+  e.preventDefault();
+  if (!mioTerritorioId()) apriSceltaTerritorio(true);
+  else scrollTerritori();
 });
 
 // ---------- Aggiungi alla schermata Home ----------
