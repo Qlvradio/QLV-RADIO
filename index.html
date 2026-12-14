@@ -58,10 +58,22 @@ function badgeMostraSblocco(def) {
   box.querySelector('.badgeSbloccatoNome').textContent = def.nome;
   box.hidden = false;
   card.classList.remove('zoom'); void card.offsetWidth; card.classList.add('zoom');
-  setTimeout(function () {
+  var btnCondividi = document.getElementById('badgeSbloccoCondividi');
+  var chiuso = false;
+  function chiudi() {
+    if (chiuso) return; chiuso = true;
     box.hidden = true; badgeMostrando = false;
     if (badgeCoda.length) { badgeMostrando = true; badgeMostraSblocco(badgeCoda.shift()); }
-  }, 3200);
+  }
+  var timer = setTimeout(chiudi, 6000);
+  if (btnCondividi) {
+    btnCondividi.textContent = 'Condividi il badge';
+    btnCondividi.onclick = function () {
+      clearTimeout(timer);
+      badgeCondividi(def, btnCondividi);
+      timer = setTimeout(chiudi, 2500);
+    };
+  }
 }
 function badgeControlla(silenzioso) {
   badgeGuadagnati(badgeStato).forEach(function (id) {
@@ -383,6 +395,7 @@ else badgeInit();
   .badgeCard .progresso { margin-top:8px; color:var(--giallo); font-weight:800; }
   .badgeCard button { margin-top:10px; min-height:42px; padding:8px 16px; border:2px solid var(--giallo); border-radius:999px; background:var(--giallo); color:var(--notte); font-family:var(--testo); font-weight:800; cursor:pointer; }
   #badgeSblocco { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; pointer-events:none; padding:20px; }
+  #badgeSbloccoCondividi { pointer-events:auto; margin-top:16px; min-height:50px; padding:10px 26px; border:3px solid var(--giallo); border-radius:999px; background:var(--giallo); color:var(--notte); font-family:var(--testo); font-size:1.15rem; font-weight:800; cursor:pointer; box-shadow:0 8px 20px rgba(0,0,0,.4); }
   #badgeSblocco[hidden] { display:none !important; }
   .badgeSbloccoCard { max-width:min(92vw,480px); padding:28px 24px; border:4px solid var(--giallo); border-radius:28px; background:rgba(7,34,92,.96); color:#fff; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.55); }
   .badgeSbloccoCard.zoom { animation:badgeZoom 1.05s cubic-bezier(.2,1.4,.3,1) both, badgePulsa 1.6s ease-in-out 1.05s infinite alternate; }
@@ -475,7 +488,7 @@ else badgeInit();
     <div id="badgeGriglia"></div>
   </div>
 </section>
-<div id="badgeSblocco" hidden aria-live="polite"><div class="badgeSbloccoCard"><div class="medagliaGrande"></div><div class="badgeSbloccatoTitolo">BADGE SBLOCCATO!</div><div class="badgeSbloccatoNome"></div></div></div>
+<div id="badgeSblocco" hidden aria-live="polite"><div class="badgeSbloccoCard"><div class="medagliaGrande"></div><div class="badgeSbloccatoTitolo">BADGE SBLOCCATO!</div><div class="badgeSbloccatoNome"></div><button type="button" id="badgeSbloccoCondividi">Condividi il badge</button></div></div>
 <div id="superVoto" hidden aria-live="polite" aria-label="Super reaction voto"></div>
 
 <footer>
