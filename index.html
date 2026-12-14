@@ -326,7 +326,8 @@ else badgeInit();
 
   /* Dediche: tasto in classifica, banner nel player, modulo. */
   #elenco button.dedica { border-color:#FF7AA8; color:#fff; background:rgba(255,80,120,.22); }
-  #elenco button.condividiCanzone { border-color:#7DD3FC; color:#fff; background:rgba(56,189,248,.20); }
+  #elenco button.condividiCanzone { position:relative; border-color:#7DD3FC; color:#fff; background:rgba(56,189,248,.20); }
+  #elenco button.condividiCanzone .badgeCondivisioni { position:absolute; top:-9px; right:-3px; min-width:22px; padding:1px 6px; border:2px solid var(--notte); border-radius:999px; background:#7DD3FC; color:var(--notte); font-size:.78rem; font-weight:900; line-height:1.25; text-align:center; }
   #elenco li.condivisa { border:3px solid var(--giallo); background:rgba(255,209,0,.20); box-shadow:0 0 0 4px rgba(255,209,0,.25),0 12px 30px rgba(0,0,0,.35); scroll-margin-top:18px; }
   #elenco li.condivisa .nome { color:var(--giallo); }
   #canzoneCondivisa { max-width:520px; margin:12px auto 2px; padding:16px; border:3px solid var(--giallo); border-radius:20px; background:rgba(255,209,0,.16); color:#fff; text-align:center; box-shadow:0 10px 28px rgba(0,0,0,.32); }
@@ -577,6 +578,7 @@ var DATABASE_URL = 'https://qlv-radio-default-rtdb.firebaseio.com';
 var db = null, mio = null;
 
 var righe = [], libero = -1, voti = {}, mieVoti = {}, seguendo = false;
+var condivisioni = {}, seguendoCondivisioni = false; // conteggio condivisioni: numero mostrato solo admin
 var isAdmin = location.search.indexOf('admin') > -1; // conteggio voti visibile solo a Grande Capo con ?admin
 try { mieVoti = JSON.parse(localStorage.getItem('qlvVoti') || '{}') || {}; } catch (e) { mieVoti = {}; }
 
@@ -593,9 +595,11 @@ function condividiCanzone(n, btn) {
   var link = linkCanzone(b), au = autoreDi(b);
   var testo = 'Ascolta "' + b.titolo + '"' + (au ? ' di ' + au : '') + ' su QLV Radio! 🎶 ' + link;
   function copiato() {
+    contaCondivisione(b);
     if (!btn) return;
-    var v = btn.textContent; btn.textContent = 'Link copiato!';
-    setTimeout(function () { btn.textContent = v; }, 1800);
+    var et = btn.querySelector('.testoCondividi'); if (!et) return;
+    et.textContent = 'Link copiato!';
+    setTimeout(function () { et.textContent = '↗ Condividi'; }, 1800);
   }
   function copia() {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -608,14 +612,43 @@ function condividiCanzone(n, btn) {
       campo.value = testo; campo.setAttribute('readonly', '');
       campo.style.position = 'fixed'; campo.style.opacity = '0';
       document.body.appendChild(campo); campo.select();
-      document.execCommand('copy'); document.body.removeChild(campo); copiato();
+      var okCopia = document.execCommand('copy'); document.body.removeChild(campo);
+      if (okCopia) copiato();
     } catch (e) {}
   }
   if (navigator.share) {
-    navigator.share({ title:'QLV Radio', text:testo, url:link }).catch(function (e) {
-      if (!e || e.name !== 'AbortError') copia();
-    });
+    navigator.share({ title:'QLV Radio', text:testo, url:link })
+      .then(function () { contaCondivisione(b); })
+      .catch(function (e) {
+        if (!e || e.name !== 'AbortError') copia(); // annullata: non si conta
+      });
   } else copia();
+}
+// Conteggio condivisioni per canzone (nodo Firebase condivisioni/{songId}).
+// Incrementa solo a condivisione riuscita; un errore non blocca mai la condivisione.
+function contaCondivisione(b) {
+  if (!db || !b) return;
+  try {
+    db.ref('condivisioni/' + idDi(b)).transaction(function (v) { return (v || 0) + 1; })
+      .catch(function () {});
+  } catch (e) {}
+}
+function aggiornaBadgeCondivisioni() {
+  if (!isAdmin) return;
+  righe.forEach(function (r, n) {
+    if (!r.badgeCondiv) return;
+    var c = condivisioni[idDi(brani[n])] || 0;
+    r.badgeCondiv.textContent = c;
+    r.cbt.setAttribute('aria-label', 'Condividi ' + nomeCompleto(brani[n]) + ' (' + c + (c === 1 ? ' condivisione' : ' condivisioni') + ')');
+  });
+}
+function seguiCondivisioni() {
+  if (!db || !isAdmin || seguendoCondivisioni) return; // il numero lo vede solo Grande Capo
+  seguendoCondivisioni = true;
+  try {
+    db.ref('condivisioni').on('value', function (s) { condivisioni = s.val() || {}; aggiornaBadgeCondivisioni(); },
+      function () { seguendoCondivisioni = false; });
+  } catch (e) { seguendoCondivisioni = false; }
 }
 var canzoneCondivisaIndice = -1;
 function apriCanzoneCondivisa() {
@@ -1477,7 +1510,14 @@ function riempi() {
     dbt.setAttribute('aria-label', 'Dedica ' + nomeCompleto(b));
     dbt.onclick = function () { apriDedica(n); };
     var cbt = document.createElement('button'); cbt.type = 'button'; cbt.className = 'condividiCanzone';
-    cbt.textContent = '↗ Condividi';
+    var etCondiv = document.createElement('span'); etCondiv.className = 'testoCondividi'; etCondiv.textContent = '↗ Condividi';
+    cbt.appendChild(etCondiv);
+    var badgeCondiv = null;
+    if (isAdmin) { // numero condivisioni in fianco al tasto, solo per Grande Capo
+      badgeCondiv = document.createElement('span'); badgeCondiv.className = 'badgeCondivisioni';
+      badgeCondiv.textContent = condivisioni[idDi(b)] || 0;
+      cbt.appendChild(badgeCondiv);
+    }
     cbt.setAttribute('aria-label', 'Condividi ' + nomeCompleto(b));
     cbt.onclick = function () { condividiCanzone(n, cbt); };
     az.appendChild(conta); az.appendChild(bt); az.appendChild(vb); az.appendChild(dbt); az.appendChild(cbt);
@@ -1487,9 +1527,9 @@ function riempi() {
     if (fotoPos) { var foto = document.createElement('span'); foto.className = 'fotoAutore'; foto.setAttribute('role','img'); foto.setAttribute('aria-label','Foto di ' + au); foto.style.backgroundPosition = (fotoPos[0] * 100 / 5) + '% ' + (fotoPos[1] * 100 / 5) + '%'; li.appendChild(foto); }
     li.appendChild(corpo); li.appendChild(az);
     ul.appendChild(li);
-    righe.push({ li: li, pos: num, conta: conta, bt: bt, vb: vb, dbt: dbt, cbt: cbt, nome: nome, autore: autore });
+    righe.push({ li: li, pos: num, conta: conta, bt: bt, vb: vb, dbt: dbt, cbt: cbt, badgeCondiv: badgeCondiv, nome: nome, autore: autore });
   });
-  ordina(); aggiornaRighe();
+  ordina(); aggiornaRighe(); seguiCondivisioni(); aggiornaBadgeCondivisioni();
   document.getElementById('titoloElenco').textContent = db ? 'Classifica' : 'Le canzoni';
   document.getElementById('sotto').textContent = brani.length + (brani.length === 1 ? ' canzone' : ' canzoni') + (db ? ' · vota e ascolta' : ' · ascolta quando vuoi');
   document.getElementById('canzoni').hidden = !brani.length;
