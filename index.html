@@ -103,8 +103,8 @@ function badgeEvento(tipo) {
   } catch (e) {}
 }
 function badgeCondividi(def, btn) {
-  var testo = 'Ho sbloccato il badge "' + def.nome + '" su QLV Radio! https://qlvradio.github.io/QLV-RADIO/';
-  if (navigator.share) { navigator.share({ title:'QLV Radio', text:testo }).catch(function () {}); return; }
+  var testo = 'Ho sbloccato il badge "' + def.nome + '" su QLV Radio! 🏅 Ascolta anche tu: https://qlvradio.github.io/QLV-RADIO/';
+  if (navigator.share) { navigator.share({ title:'QLV Radio', text:testo, url:'https://qlvradio.github.io/QLV-RADIO/' }).catch(function () {}); return; }
   function fatto() { if (btn) { var v = btn.textContent; btn.textContent = 'Copiato!'; setTimeout(function () { btn.textContent = v; }, 1800); } }
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(testo).then(fatto).catch(function () {});
 }
