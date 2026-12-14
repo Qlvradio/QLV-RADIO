@@ -194,6 +194,23 @@
     .superParticella { display:none !important; animation:none !important; }
   }
 
+
+  /* Dediche: tasto in classifica, banner nel player, modulo. */
+  #elenco button.dedica { grid-column:1 / -1; border-color:#FF7AA8; color:#fff; background:rgba(255,80,120,.22); }
+  #dedicaOra { max-width:520px; margin:12px auto 2px; padding:12px 16px; border:2px solid #FF7AA8; border-radius:18px; background:rgba(255,80,120,.18); color:#fff; }
+  #dedicaOra .dedicaTesto { font-family:var(--display); font-weight:800; font-size:clamp(1.35rem,5.5vw,1.8rem); line-height:1.15; overflow-wrap:anywhere; }
+  #dedicaOra .dedicaFrase { margin-top:3px; color:#FFD7E4; font-weight:600; font-size:1.02rem; overflow-wrap:anywhere; }
+  #dedicaOra .dedicaFrase:empty { display:none; }
+  #dedicaDialog label { display:block; margin:0 0 12px; font-weight:700; }
+  #dedicaDialog input { width:100%; margin-top:5px; padding:13px 14px; border:2px solid #35579A; border-radius:12px; font-family:var(--testo); font-size:1.05rem; color:var(--notte); background:#fff; }
+  #dedicaDialog input:focus-visible { outline:3px solid var(--giallo); outline-offset:2px; }
+  #dedicaDialog .dedicaCanzone { color:#35579A; font-weight:700; }
+  #dedicaStato { min-height:1.4em; font-weight:700; }
+  #dedicaDialog .dedicaBottoni { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  #dedicaDialog .dedicaBottoni button { font-size:1.15rem; }
+  #dedicaAnnulla { background:#DCE6FF !important; box-shadow:0 4px 0 #9DB4E4 !important; }
+  #dedicaInvia:disabled { opacity:.55; cursor:default; }
+
   footer { max-width:520px; margin:0 auto; padding:34px 20px 36px; font-size:.75rem; line-height:1.5; color:var(--tenue); }
   footer p { margin:0 0 6px; }
 
@@ -244,6 +261,7 @@
     <div id="titolo" aria-live="polite"></div>
     <div id="autore"></div>
     <div id="prossima"></div>
+    <div id="dedicaOra" hidden aria-live="polite"><div class="dedicaTesto"></div><div class="dedicaFrase"></div></div>
     <a id="vaiClassifica" href="#classifica" aria-label="Vai alla classifica delle canzoni"><span aria-hidden="true">🏆</span> CLASSIFICA <small>scorri e vota</small> <span class="frecciaClassifica" aria-hidden="true">↓</span></a>
 
     <div id="reazioni" aria-label="Reazioni live alla canzone">
@@ -311,6 +329,23 @@
   <h2 id="guidaTit">Aggiungi QLV RADIO alla Home</h2>
   <div id="guidaCorpo"></div>
   <button type="button" id="guidaChiudi">CHIUDI</button>
+</dialog>
+
+
+<dialog id="dedicaDialog" aria-labelledby="dedicaTit">
+  <h2 id="dedicaTit">💌 Fai una dedica</h2>
+  <p class="dedicaCanzone" id="dedicaCanzone"></p>
+  <p>La dedica compare in onda a ogni passaggio della canzone, per 24 ore.</p>
+  <form id="dedicaForm" method="dialog">
+    <label>Da chi<input id="dedicaDa" type="text" maxlength="30" autocomplete="off" placeholder="Il tuo nome"></label>
+    <label>Per chi<input id="dedicaPer" type="text" maxlength="30" autocomplete="off" placeholder="Nome di chi la riceve"></label>
+    <label>Frase corta (facoltativa)<input id="dedicaFrase" type="text" maxlength="80" autocomplete="off" placeholder="Es. Sei la mejo!"></label>
+    <p id="dedicaStato" role="status"></p>
+    <div class="dedicaBottoni">
+      <button type="button" id="dedicaAnnulla">Annulla</button>
+      <button type="submit" id="dedicaInvia">Invia dedica</button>
+    </div>
+  </form>
 </dialog>
 
 <script>
@@ -398,7 +433,9 @@ function impostaMedia(titoloCanzone, autore, spot) {
   mediaCorrente = {
     titolo: titoloCanzone || 'QLV Radio',
     autore: autore || 'QLV Radio',
-    spot: !!spot
+    spot: !!spot,
+    album: (!spot && typeof albumDedicaCorrente === 'function' && albumDedicaCorrente()) || 'QLV Radio',
+    artworkUrl: null
   };
   aggiornaTitoloDocumento(true);
   if (haMediaSession()) {
@@ -406,18 +443,19 @@ function impostaMedia(titoloCanzone, autore, spot) {
       navigator.mediaSession.metadata = new MediaMetadata({
         title: mediaCorrente.titolo,
         artist: mediaCorrente.autore,
-        album: 'QLV Radio',
+        album: mediaCorrente.album,
         artwork: artworkQlv()
       });
       if (!mediaCorrente.spot) {
         var mediaAttesa = mediaCorrente;
         artworkPerAutore(mediaAttesa.autore, function(urlFoto) {
           if (!urlFoto || mediaCorrente !== mediaAttesa || !haMediaSession()) return;
+          mediaAttesa.artworkUrl = urlFoto;
           try {
             navigator.mediaSession.metadata = new MediaMetadata({
               title: mediaAttesa.titolo,
               artist: mediaAttesa.autore,
-              album: 'QLV Radio',
+              album: mediaAttesa.album,
               artwork: [{ src: urlFoto, sizes: '512x512', type: 'image/jpeg' }].concat(artworkQlv())
             });
           } catch (e) {}
@@ -657,6 +695,169 @@ bottoniReazione().forEach(function (b) {
 aggiornaReazioniUI();
 
 
+
+// ---------- Dediche ----------
+// Struttura piatta: dediche/{pushId} = { songId, da, per, frase, ts }.
+// Piatta perche' query per ts (ultime 24h) e pulizia scadute sono dirette.
+// Attiva 24 ore: a ogni passaggio della canzone ricompare nel player e
+// nel campo album dell'autoradio. Niente pulsante elimina admin: senza
+// login le regole non distinguono Grande Capo, quindi delete libero
+// permetterebbe a chiunque di cancellare le dediche altrui. Le regole
+// permettono delete solo dopo 24h; gli abusi si cancellano da console.
+var DEDICA_24H = 24 * 60 * 60 * 1000;
+var dedicheAttive = {}; // pushId -> {songId, da, per, frase, ts}
+var dedicheCollegate = null; // null=ignoto, true=ok, false=regole non attive
+var dedicaSongIdCorrente = null, dedicaInOnda = false, dedicaIndice = 0;
+var dedicaUltimaPulizia = 0, dedicaBranoModulo = null;
+var mieDediche = {};
+try { mieDediche = JSON.parse(localStorage.getItem('qlvDediche') || '{}') || {}; } catch (e) { mieDediche = {}; }
+
+function dedichePer(songId) {
+  var ora = Date.now(), out = [];
+  Object.keys(dedicheAttive).forEach(function (k) {
+    var d = dedicheAttive[k];
+    if (d && d.songId === songId && d.ts > ora - DEDICA_24H && d.ts < ora + 60000) out.push({ key: k, d: d });
+  });
+  out.sort(function (x, y) { return x.d.ts - y.d.ts; });
+  return out;
+}
+function dedicaMostrata() {
+  if (!dedicaInOnda || !dedicaSongIdCorrente) return null;
+  var lista = dedichePer(dedicaSongIdCorrente);
+  if (!lista.length) return null;
+  return lista[dedicaIndice % lista.length].d;
+}
+function albumDedicaCorrente() {
+  var d = dedicaMostrata();
+  return d ? '💌 Dedica di ' + d.da + ' per ' + d.per : null;
+}
+function aggiornaAlbumDedica() {
+  if (!mediaCorrente || mediaCorrente.spot || !haMediaSession()) return;
+  var album = albumDedicaCorrente() || 'QLV Radio';
+  if (mediaCorrente.album === album) return;
+  mediaCorrente.album = album;
+  try {
+    var art = mediaCorrente.artworkUrl
+      ? [{ src: mediaCorrente.artworkUrl, sizes: '512x512', type: 'image/jpeg' }].concat(artworkQlv())
+      : artworkQlv();
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: mediaCorrente.titolo, artist: mediaCorrente.autore, album: album, artwork: art
+    });
+  } catch (e) {}
+}
+function mostraDedicaOra() {
+  var box = document.getElementById('dedicaOra');
+  if (!box) return;
+  var d = dedicaMostrata();
+  if (!d) { box.hidden = true; aggiornaAlbumDedica(); return; }
+  box.querySelector('.dedicaTesto').textContent = '💌 Dedica di ' + d.da + ' per ' + d.per;
+  box.querySelector('.dedicaFrase').textContent = d.frase || '';
+  box.hidden = false;
+  aggiornaAlbumDedica();
+}
+function impostaDedicaCorrente(songId, inOnda) {
+  if (songId !== dedicaSongIdCorrente) dedicaIndice = 0;
+  dedicaSongIdCorrente = songId || null;
+  dedicaInOnda = !!inOnda && !!dedicaSongIdCorrente;
+  mostraDedicaOra();
+}
+setInterval(function () { // rotazione dediche stessa canzone
+  if (!dedicaInOnda || !dedicaSongIdCorrente) return;
+  if (dedichePer(dedicaSongIdCorrente).length > 1) { dedicaIndice++; mostraDedicaOra(); }
+}, 6000);
+setInterval(function () { mostraDedicaOra(); pulisciDedicheScadute(); }, 60000); // scadenza 24h
+
+function pulisciDedicheScadute() {
+  if (!db || Date.now() - dedicaUltimaPulizia < 60000) return;
+  dedicaUltimaPulizia = Date.now();
+  try {
+    db.ref('dediche').orderByChild('ts').endAt(Date.now() - DEDICA_24H).limitToFirst(20)
+      .once('value', function (snap) {
+        snap.forEach(function (child) { child.ref.remove().catch(function () {}); });
+      }, function () {});
+  } catch (e) {}
+}
+function avviaDediche() {
+  if (!db) { dedicheCollegate = false; return; }
+  try {
+    db.ref('dediche').orderByChild('ts').startAt(Date.now() - DEDICA_24H)
+      .on('value', function (snap) {
+        dedicheAttive = snap.val() || {};
+        dedicheCollegate = true;
+        mostraDedicaOra();
+      }, function () { dedicheCollegate = false; dedicheAttive = {}; mostraDedicaOra(); });
+    pulisciDedicheScadute();
+  } catch (e) { dedicheCollegate = false; }
+}
+
+var DEDICA_PAROLE_BLOCCATE = ['dio can','dio cane','porco dio','madonna puttana','cristo morto','vaffanculo','fanculo','stronzo','stronza','coglione','coglioni','puttana','troia','bastardo','bastarda','merda','cazzo','minchia','figa','frocio','negro','negra','terrone','handicappato','mongoloide','ritardato','suicidati','ammazzati','ti ammazzo','vi ammazzo'];
+function testoDedicaPulito(t) {
+  var n = ' ' + String(t || '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+  for (var i = 0; i < DEDICA_PAROLE_BLOCCATE.length; i++) {
+    if (n.indexOf(' ' + DEDICA_PAROLE_BLOCCATE[i] + ' ') > -1) return false;
+  }
+  return true;
+}
+function validaDedica(da, per, frase) {
+  var tutto = da + ' ' + per + ' ' + frase;
+  if (!da || !per) return 'Scrivi da chi e per chi è la dedica.';
+  if (/https?:|www\.|\.(it|com|net|org|eu|io|me|tv|info|biz|xyz)\b/i.test(tutto)) return 'Niente link nelle dediche, grazie.';
+  if (/\d[\d\s.\-]{4,}\d/.test(tutto) || (tutto.replace(/\D/g, '').length >= 6)) return 'Niente numeri di telefono nelle dediche, grazie.';
+  if (!testoDedicaPulito(tutto)) return 'Facciamo i bravi: cambia qualche parola e riprova.';
+  return '';
+}
+function apriDedica(n) {
+  dedicaBranoModulo = brani[n];
+  var dlg = document.getElementById('dedicaDialog');
+  document.getElementById('dedicaCanzone').textContent = 'Per la canzone: ' + etichetta(dedicaBranoModulo);
+  document.getElementById('dedicaStato').textContent =
+    (dedicheCollegate === false) ? 'Dediche non ancora attive, riprova più tardi.' : '';
+  document.getElementById('dedicaInvia').disabled = dedicheCollegate === false;
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  document.getElementById('dedicaDa').focus();
+}
+function chiudiDedica() {
+  var dlg = document.getElementById('dedicaDialog');
+  if (dlg.close) dlg.close(); else dlg.removeAttribute('open');
+}
+document.getElementById('dedicaAnnulla').addEventListener('click', chiudiDedica);
+document.getElementById('dedicaForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  if (!dedicaBranoModulo) return;
+  var statoEl = document.getElementById('dedicaStato');
+  var da = document.getElementById('dedicaDa').value.trim().slice(0, 30);
+  var per = document.getElementById('dedicaPer').value.trim().slice(0, 30);
+  var frase = document.getElementById('dedicaFrase').value.trim().slice(0, 80);
+  var errore = validaDedica(da, per, frase);
+  if (errore) { statoEl.textContent = errore; return; }
+  var songId = idDi(dedicaBranoModulo);
+  if (mieDediche[songId] && Date.now() - mieDediche[songId] < DEDICA_24H) {
+    statoEl.textContent = 'Hai già dedicato questa canzone oggi: riprova domani.';
+    return;
+  }
+  if (!db || dedicheCollegate === false) {
+    statoEl.textContent = 'Dediche non ancora attive, riprova più tardi.';
+    return;
+  }
+  var invia = document.getElementById('dedicaInvia');
+  invia.disabled = true; statoEl.textContent = 'Invio la dedica…';
+  var ref = db.ref('dediche').push();
+  ref.set({ songId: songId, da: da, per: per, frase: frase, ts: Date.now() })
+    .then(function () {
+      mieDediche[songId] = Date.now();
+      try { localStorage.setItem('qlvDediche', JSON.stringify(mieDediche)); } catch (err) {}
+      statoEl.textContent = '💌 Dedica pubblicata! Esce a ogni passaggio per 24 ore.';
+      setTimeout(function () { chiudiDedica(); invia.disabled = false; }, 1400);
+    })
+    .catch(function () {
+      dedicheCollegate = false;
+      statoEl.textContent = 'Dediche non ancora attive, riprova più tardi.';
+      invia.disabled = false;
+    });
+});
+
 // ---------- Super reaction al voto ----------
 // Evento anonimo voti-live/{id} = {songId, ts}. Titolo/autore ricavati solo
 // dalla playlist locale via songId: nessun nome utente, nessun testo libero.
@@ -848,6 +1049,7 @@ function ascoltaLibero(n) {
   }
   libero = n;
   impostaCanzoneReazione(idDi(brani[n]), true);
+  impostaDedicaCorrente(idDi(brani[n]), true);
   entra();
   a.onloadedmetadata = null;
   a.src = brani[n].file;
@@ -873,14 +1075,18 @@ function riempi() {
     bt.onclick = function () { ascoltaLibero(n); };
     var vb = document.createElement('button'); vb.type = 'button'; vb.className = 'vota'; vb.hidden = !db;
     vb.onclick = function () { vota(n); };
-    az.appendChild(conta); az.appendChild(bt); az.appendChild(vb);
+    var dbt = document.createElement('button'); dbt.type = 'button'; dbt.className = 'dedica';
+    dbt.textContent = '💌 Dedica';
+    dbt.setAttribute('aria-label', 'Dedica ' + nomeCompleto(b));
+    dbt.onclick = function () { apriDedica(n); };
+    az.appendChild(conta); az.appendChild(bt); az.appendChild(vb); az.appendChild(dbt);
     corpo.appendChild(nome); if (autore) corpo.appendChild(autore); corpo.appendChild(az);
     li.appendChild(pos);
     var fotoPos = FOTO_POSIZIONI[au];
     if (fotoPos) { var foto = document.createElement('span'); foto.className = 'fotoAutore'; foto.setAttribute('role','img'); foto.setAttribute('aria-label','Foto di ' + au); foto.style.backgroundPosition = (fotoPos[0] * 100 / 5) + '% ' + (fotoPos[1] * 100 / 5) + '%'; li.appendChild(foto); }
     li.appendChild(corpo);
     ul.appendChild(li);
-    righe.push({ li: li, pos: num, conta: conta, bt: bt, vb: vb, nome: nome, autore: autore });
+    righe.push({ li: li, pos: num, conta: conta, bt: bt, vb: vb, dbt: dbt, nome: nome, autore: autore });
   });
   ordina(); aggiornaRighe();
   document.getElementById('titoloElenco').textContent = db ? 'Classifica' : 'Le canzoni';
@@ -896,10 +1102,10 @@ function msg(s, t, autore) {
   stato.textContent = s; titolo.textContent = t || '';
   if (autoreEl) autoreEl.textContent = autore || '';
   var pr = document.getElementById('prossima'); if (pr) pr.textContent = '';
-  if (s === 'In onda ora' || s === 'Ascolto libero') { if (reazioneSongId) attivaReazioni(true); impostaMedia(t, autore, false); }
-  else if (s === 'Pubblicità') impostaMedia('Pausa pubblicitaria', 'QLV Radio', true);
-  else if (s === 'In pausa') { attivaReazioni(false); mediaInPausa(); }
-  else if (s === 'Fermata' || s === 'Brano finito' || s === 'Pronta' || s === 'Preparo la radio...' || s === 'Errore') { attivaReazioni(false); mediaFerma(); }
+  if (s === 'In onda ora' || s === 'Ascolto libero') { if (reazioneSongId) { attivaReazioni(true); impostaDedicaCorrente(reazioneSongId, true); } impostaMedia(t, autore, false); }
+  else if (s === 'Pubblicità') { impostaDedicaCorrente(null, false); impostaMedia('Pausa pubblicitaria', 'QLV Radio', true); }
+  else if (s === 'In pausa') { attivaReazioni(false); impostaDedicaCorrente(dedicaSongIdCorrente, false); mediaInPausa(); }
+  else if (s === 'Fermata' || s === 'Brano finito' || s === 'Pronta' || s === 'Preparo la radio...' || s === 'Errore') { attivaReazioni(false); impostaDedicaCorrente(null, false); mediaFerma(); }
 }
 
 function avviaContatore() {
@@ -908,6 +1114,7 @@ function avviaContatore() {
     firebase.initializeApp({ databaseURL: DATABASE_URL });
     db = firebase.database();
     avviaSuperVotiLive();
+    avviaDediche();
     if (reazioneSongId) seguiTotaliReazione();
     if (location.search.indexOf('admin') > -1) {
       document.getElementById('cont').hidden = false;
@@ -990,7 +1197,7 @@ function sincronizza() {
   var el = p.sp ? spot[p.idx] : brani[p.idx];
   a.src = el.file;
   a.onloadedmetadata = function () { a.currentTime = p.t; a.play().catch(function () {}); };
-  if (p.sp) attivaReazioni(false); else impostaCanzoneReazione(idDi(el), true);
+  if (p.sp) { attivaReazioni(false); impostaDedicaCorrente(null, false); } else { impostaCanzoneReazione(idDi(el), true); impostaDedicaCorrente(idDi(el), true); }
   msg(p.sp ? 'Pubblicità' : 'In onda ora', p.sp ? 'Pausa pubblicitaria' : el.titolo, p.sp ? '' : autoreDi(el));
   if (p.dopo && !p.dopo.sp) document.getElementById('prossima').textContent = 'Prossima: ' + etichetta(brani[p.dopo.idx]);
 }
