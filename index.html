@@ -14,7 +14,116 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js">
+// ---------- Badge ascoltatore (solo localStorage, nessun account) ----------
+// BADGE-LOGICA-INIZIO
+var BADGE_DEF = [
+  { id:'primo-ascolto', emoji:'🎧', nome:'Benvenuto, veronese!', come:'Ascolta la radio la prima volta', metrica:'ascolti', soglia:1 },
+  { id:'primo-voto', emoji:'👆', nome:'Prima màca', come:'Vota la tua prima canzone', metrica:'voti', soglia:1 },
+  { id:'voti-10', emoji:'⚖️', nome:'Giudice de QLV', come:'Vota 10 canzoni', metrica:'voti', soglia:10 },
+  { id:'voti-50', emoji:'👑', nome:'Presidente de giuria', come:'Vota 50 canzoni', metrica:'voti', soglia:50 },
+  { id:'dedica-1', emoji:'💌', nome:'Cuore romantico', come:'Fai la tua prima dedica', metrica:'dediche', soglia:1 },
+  { id:'dediche-5', emoji:'🏹', nome:'Cupido veronese', come:'Fai 5 dediche', metrica:'dediche', soglia:5 },
+  { id:'reazioni-25', emoji:'🔥', nome:'Da fogo!', come:'Manda 25 reazioni', metrica:'reazioni', soglia:25 },
+  { id:'reazioni-100', emoji:'🌋', nome:'Vulcano de la Bassa', come:'Manda 100 reazioni', metrica:'reazioni', soglia:100 },
+  { id:'streak-3', emoji:'💛', nome:'Veronese fedele', come:'Ascolta 3 giorni di fila', metrica:'bestStreak', soglia:3 },
+  { id:'streak-7', emoji:'🦸', nome:'Settimana da eroe', come:'Ascolta 7 giorni di fila', metrica:'bestStreak', soglia:7 },
+  { id:'streak-30', emoji:'🏆', nome:'Leggenda de QLV', come:'Ascolta 30 giorni di fila', metrica:'bestStreak', soglia:30 },
+  { id:'notte', emoji:'🦉', nome:'Nottambulo veronese', come:'Ascolta dopo le 21:00', metrica:'notte', soglia:1 },
+  { id:'mattina', emoji:'🐔', nome:'Alzà co le galine', come:'Ascolta prima delle 7:00', metrica:'mattina', soglia:1 }
+];
+function badgeStatoVuoto() { return { voti:0, dediche:0, reazioni:0, ascolti:0, notte:0, mattina:0, streak:0, bestStreak:0, ultimoGiorno:'', sbloccati:{}, inizializzato:false }; }
+function badgeGiorno(d) { return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2); }
+function badgeGiornoPrima(chiave) { var p = chiave.split('-'); var d = new Date(+p[0], +p[1]-1, +p[2]); d.setDate(d.getDate()-1); return badgeGiorno(d); }
+function badgeAggiornaStreak(stato, oggi) {
+  if (stato.ultimoGiorno === oggi) return stato;
+  stato.streak = (stato.ultimoGiorno && badgeGiornoPrima(oggi) === stato.ultimoGiorno) ? (stato.streak || 0) + 1 : 1;
+  stato.ultimoGiorno = oggi;
+  if (stato.streak > (stato.bestStreak || 0)) stato.bestStreak = stato.streak;
+  return stato;
+}
+function badgeGuadagnati(stato) {
+  return BADGE_DEF.filter(function (b) { return (stato[b.metrica] || 0) >= b.soglia; }).map(function (b) { return b.id; });
+}
+// BADGE-LOGICA-FINE
+var badgeStato = badgeStatoVuoto();
+try { var badgeSalvato = JSON.parse(localStorage.getItem('qlvBadge') || 'null'); if (badgeSalvato) { for (var bk in badgeStato) if (badgeSalvato[bk] !== undefined) badgeStato[bk] = badgeSalvato[bk]; } } catch (e) {}
+function badgeSalva() { try { localStorage.setItem('qlvBadge', JSON.stringify(badgeStato)); } catch (e) {} }
+var badgeCoda = [], badgeMostrando = false;
+function badgeMostraSblocco(def) {
+  var box = document.getElementById('badgeSblocco'); if (!box) return;
+  var card = box.querySelector('.badgeSbloccoCard');
+  box.querySelector('.medagliaGrande').textContent = def.emoji;
+  box.querySelector('.badgeSbloccatoNome').textContent = def.nome;
+  box.hidden = false;
+  card.classList.remove('zoom'); void card.offsetWidth; card.classList.add('zoom');
+  setTimeout(function () {
+    box.hidden = true; badgeMostrando = false;
+    if (badgeCoda.length) { badgeMostrando = true; badgeMostraSblocco(badgeCoda.shift()); }
+  }, 3200);
+}
+function badgeControlla(silenzioso) {
+  badgeGuadagnati(badgeStato).forEach(function (id) {
+    if (!badgeStato.sbloccati[id]) {
+      badgeStato.sbloccati[id] = Date.now();
+      if (!silenzioso) {
+        var def = BADGE_DEF.filter(function (b) { return b.id === id; })[0];
+        if (badgeMostrando) badgeCoda.push(def); else { badgeMostrando = true; badgeMostraSblocco(def); }
+      }
+    }
+  });
+  badgeSalva(); badgeRender();
+}
+function badgeEvento(tipo) {
+  try {
+    if (tipo === 'voto') badgeStato.voti = Math.max((badgeStato.voti || 0) + 1, Object.keys(mieVoti || {}).length);
+    else if (tipo === 'dedica') badgeStato.dediche = (badgeStato.dediche || 0) + 1;
+    else if (tipo === 'reazione') badgeStato.reazioni = (badgeStato.reazioni || 0) + 1;
+    else if (tipo === 'ascolto') {
+      badgeStato.ascolti = (badgeStato.ascolti || 0) + 1;
+      var ora = new Date();
+      badgeAggiornaStreak(badgeStato, badgeGiorno(ora));
+      if (ora.getHours() >= 21) badgeStato.notte = 1;
+      if (ora.getHours() < 7) badgeStato.mattina = 1;
+    }
+    badgeControlla(false);
+  } catch (e) {}
+}
+function badgeCondividi(def, btn) {
+  var testo = 'Ho sbloccato il badge "' + def.nome + '" su QLV Radio! https://qlvradio.github.io/QLV-RADIO/';
+  if (navigator.share) { navigator.share({ title:'QLV Radio', text:testo }).catch(function () {}); return; }
+  function fatto() { if (btn) { var v = btn.textContent; btn.textContent = 'Copiato!'; setTimeout(function () { btn.textContent = v; }, 1800); } }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(testo).then(fatto).catch(function () {});
+}
+function badgeRender() {
+  var griglia = document.getElementById('badgeGriglia'); if (!griglia) return;
+  var streakEl = document.getElementById('badgeStreak');
+  if (streakEl) streakEl.textContent = '🔥 Serie: ' + (badgeStato.streak || 0) + (badgeStato.streak === 1 ? ' giorno' : ' giorni') + ' di fila' + (badgeStato.bestStreak > badgeStato.streak ? ' · record ' + badgeStato.bestStreak : '');
+  griglia.innerHTML = '';
+  BADGE_DEF.forEach(function (def) {
+    var valore = Math.min(badgeStato[def.metrica] || 0, def.soglia);
+    var sbloccato = !!badgeStato.sbloccati[def.id];
+    var card = document.createElement('div'); card.className = 'badgeCard' + (sbloccato ? '' : ' bloccato');
+    var med = document.createElement('div'); med.className = 'medaglia'; med.textContent = def.emoji; card.appendChild(med);
+    var nome = document.createElement('b'); nome.textContent = def.nome; card.appendChild(nome);
+    var come = document.createElement('small'); come.textContent = def.come; card.appendChild(come);
+    var prog = document.createElement('div'); prog.className = 'progresso'; prog.textContent = sbloccato ? 'Sbloccato!' : valore + '/' + def.soglia; card.appendChild(prog);
+    if (sbloccato) {
+      var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Condividi';
+      btn.onclick = function () { badgeCondividi(def, btn); };
+      card.appendChild(btn);
+    }
+    griglia.appendChild(card);
+  });
+}
+// Primo avvio: riconosci voti/dediche già salvati sul telefono, sblocco silenzioso.
+if (!badgeStato.inizializzato) {
+  badgeStato.voti = Math.max(badgeStato.voti || 0, Object.keys(mieVoti || {}).length);
+  try { badgeStato.dediche = Math.max(badgeStato.dediche || 0, Object.keys(JSON.parse(localStorage.getItem('qlvDediche') || '{}')).length); } catch (e) {}
+  badgeStato.inizializzato = true;
+  badgeControlla(true);
+} else badgeRender();
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
   :root {
@@ -249,6 +358,33 @@
     .emojiVolante { animation:none !important; display:none !important; }
     #vaiClassifica .frecciaClassifica, body.canzone-suona #titolo, body.canzone-suona #autore { animation:none !important; }
   }
+
+  /* Badge ascoltatore: medaglie locali, streak, sblocco zoom. */
+  #badgeSezione { max-width:520px; margin:26px auto 6px; padding:0 16px; text-align:left; }
+  .badgeBox { border:2px solid rgba(255,209,0,.8); border-radius:22px; background:rgba(7,34,92,.78); padding:18px 16px; box-shadow:0 10px 28px rgba(0,0,0,.32); }
+  .badgeBox h2 { margin:0; font-family:var(--display); font-size:2.15rem; line-height:1; color:#fff; letter-spacing:.02em; }
+  #badgeStreak { margin:10px 0 4px; color:var(--giallo); font-weight:800; font-size:1.18rem; }
+  #badgeSotto { margin:0 0 14px; color:var(--tenue); font-weight:600; }
+  #badgeGriglia { display:grid; grid-template-columns:repeat(2,1fr); gap:11px; }
+  .badgeCard { border:1px solid rgba(180,198,242,.45); border-radius:18px; padding:14px 12px; background:rgba(14,53,133,.72); text-align:center; }
+  .badgeCard .medaglia { display:grid; place-items:center; width:72px; height:72px; margin:0 auto 9px; border-radius:50%; font-size:2.25rem; background:radial-gradient(circle at 35% 30%, #fff3b0, var(--giallo) 55%, #d9a400); border:4px solid #fff2b3; box-shadow:0 7px 18px rgba(0,0,0,.35); }
+  .badgeCard.bloccato { opacity:.72; }
+  .badgeCard.bloccato .medaglia { filter:grayscale(1); background:#8b98b8; border-color:#c4cee6; box-shadow:none; }
+  .badgeCard b { display:block; color:#fff; font-size:1.08rem; line-height:1.15; }
+  .badgeCard small { display:block; margin-top:5px; color:var(--tenue); font-weight:600; line-height:1.3; }
+  .badgeCard .progresso { margin-top:8px; color:var(--giallo); font-weight:800; }
+  .badgeCard button { margin-top:10px; min-height:42px; padding:8px 16px; border:2px solid var(--giallo); border-radius:999px; background:var(--giallo); color:var(--notte); font-family:var(--testo); font-weight:800; cursor:pointer; }
+  #badgeSblocco { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; pointer-events:none; padding:20px; }
+  #badgeSblocco[hidden] { display:none !important; }
+  .badgeSbloccoCard { max-width:min(92vw,480px); padding:28px 24px; border:4px solid var(--giallo); border-radius:28px; background:rgba(7,34,92,.96); color:#fff; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.55); }
+  .badgeSbloccoCard.zoom { animation:badgeZoom 1.05s cubic-bezier(.2,1.4,.3,1) both, badgePulsa 1.6s ease-in-out 1.05s infinite alternate; }
+  .badgeSbloccoCard .medagliaGrande { font-size:4.6rem; line-height:1; }
+  .badgeSbloccoCard .badgeSbloccatoTitolo { margin-top:8px; color:var(--giallo); font-weight:800; letter-spacing:.08em; }
+  .badgeSbloccoCard .badgeSbloccatoNome { font-family:var(--display); font-weight:800; font-size:clamp(2.2rem,10vw,3.6rem); line-height:.95; }
+  @keyframes badgeZoom { 0% { transform:scale(.4) rotate(-4deg); opacity:0; } 60% { transform:scale(1.12) rotate(1.5deg); opacity:1; } 100% { transform:scale(1) rotate(0); opacity:1; } }
+  @keyframes badgePulsa { from { transform:scale(1); } to { transform:scale(1.045); } }
+  @media (max-width:380px) { #badgeGriglia { grid-template-columns:1fr; } }
+  @media (prefers-reduced-motion:reduce) { .badgeSbloccoCard.zoom { animation:none !important; } }
 </style>
 </head>
 <body>
@@ -322,6 +458,16 @@
   </section>
 
 </main>
+
+<section id="badgeSezione" aria-label="I tuoi badge QLV Radio">
+  <div class="badgeBox">
+    <h2>🏅 I tuoi badge</h2>
+    <p id="badgeStreak">🔥 Serie: 0 giorni di fila</p>
+    <p id="badgeSotto">Ascolta, vota, dedica e reagisci per sbloccare le medaglie veronesi.</p>
+    <div id="badgeGriglia"></div>
+  </div>
+</section>
+<div id="badgeSblocco" hidden aria-live="polite"><div class="badgeSbloccoCard"><div class="medagliaGrande"></div><div class="badgeSbloccatoTitolo">BADGE SBLOCCATO!</div><div class="badgeSbloccatoNome"></div></div></div>
 <div id="superVoto" hidden aria-live="polite" aria-label="Super reaction voto"></div>
 
 <footer>
@@ -677,6 +823,7 @@ function inviaReazione(tipo) {
   reazioneUltimoInvio = ora;
   reazioneInvii.push(ora);
   animaReazione(tipo);
+  badgeEvento('reazione');
   if (!db) { segnaReazioniNonCollegate(); return; }
   var songId = reazioneSongId;
   try {
@@ -854,6 +1001,7 @@ document.getElementById('dedicaForm').addEventListener('submit', function (e) {
       mieDediche[songId] = Date.now();
       try { localStorage.setItem('qlvDediche', JSON.stringify(mieDediche)); } catch (err) {}
       statoEl.textContent = '💌 Dedica pubblicata! Esce a ogni passaggio per 24 ore.';
+      badgeEvento('dedica');
       setTimeout(function () { chiudiDedica(); invia.disabled = false; }, 1400);
     })
     .catch(function () {
@@ -1034,7 +1182,7 @@ function vota(n) {
     return gia ? Math.max(0, v - 1) : v + 1;
   }, function (err, ok) {
     if (err || !ok) return;
-    if (gia) delete mieVoti[id]; else { mieVoti[id] = true; inviaSuperVoto(id); }
+    if (gia) delete mieVoti[id]; else { mieVoti[id] = true; inviaSuperVoto(id); badgeEvento('voto'); }
     try { localStorage.setItem('qlvVoti', JSON.stringify(mieVoti)); } catch (e) {}
     aggiornaRighe();
   });
@@ -1053,6 +1201,7 @@ function ascoltaLibero(n) {
     btn.textContent = 'MÀCA QUA'; btn.classList.remove('on');
   }
   libero = n;
+  badgeEvento('ascolto');
   impostaCanzoneReazione(idDi(brani[n]), true);
   impostaDedicaCorrente(idDi(brani[n]), true);
   entra();
@@ -1231,7 +1380,7 @@ carica('playlist.json', brani, durate)
 function avviaRadio() {
   if (attivo) return;
   fermaLibero();
-  attivo = true; sincronizza(); entra();
+  attivo = true; badgeEvento('ascolto'); sincronizza(); entra();
   btn.textContent = 'STOP'; btn.classList.add('on'); pannello.classList.add('on');
 }
 function fermaRadio(fermataCompleta) {
