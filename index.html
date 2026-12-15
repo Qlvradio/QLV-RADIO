@@ -226,7 +226,8 @@ else badgeInit();
   .radio.suona .fotoMaca.vuota { width:0; opacity:0; transform:scale(.6); border-width:0; }
   /* Le foto pulsano a tempo col bottone MÀCA (stesso ritmo 1.15s) */
   .radio.suona .fotoMaca:not(.vuota) { animation:fotoPulsa 1.15s ease-in-out infinite; }
-  #elenco li.attiva .fotoAutore { animation:fotoPulsa 1.15s ease-in-out infinite; border-color:#fff; }
+  #elenco li.attiva .fotoAutore, #elenco li.inOnda .fotoAutore { animation:fotoPulsa 1.15s ease-in-out infinite; border-color:#fff; }
+  #elenco li.inOnda .nome, #elenco li.inOnda .autore { color:var(--giallo); }
   @keyframes fotoPulsa {
     0%,100% { transform:scale(1); box-shadow:0 6px 16px rgba(0,0,0,.35),0 0 0 0 rgba(255,209,0,.55); }
     50% { transform:scale(1.07); box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 0 10px rgba(255,209,0,0); }
@@ -436,7 +437,7 @@ else badgeInit();
     .suona .l, .suona .slogan, .suona .arcate { animation:none; }
     .on #stato::before, body, .on .eq i, #play.on, #elenco li { animation:none !important; }
     .emojiVolante { animation:none !important; display:none !important; }
-    #vaiClassifica .frecciaClassifica, body.canzone-suona #titolo, body.canzone-suona #autore, .radio.suona .fotoMaca, #elenco li.attiva .fotoAutore { animation:none !important; }
+    #vaiClassifica .frecciaClassifica, body.canzone-suona #titolo, body.canzone-suona #autore, .radio.suona .fotoMaca, #elenco li.attiva .fotoAutore, #elenco li.inOnda .fotoAutore { animation:none !important; }
   }
 
   /* Badge ascoltatore: medaglie locali, streak, sblocco zoom. */
@@ -1418,7 +1419,14 @@ function aggiornaTitoloDocumento(inRiproduzione) {
       : titoloBase;
   } catch (e) {}
 }
-function aggiornaFotoMaca(autore, spot) {
+function segnaInOndaClassifica(titolo, autore, spot) {
+  righe.forEach(function (r, n) {
+    var on = !spot && brani[n] && brani[n].titolo === titolo && autoreDi(brani[n]) === autore;
+    r.li.classList.toggle('inOnda', !!on);
+  });
+}
+function aggiornaFotoMaca(autore, spot, titolo) {
+  segnaInOndaClassifica(titolo, autore, spot);
   var box = document.getElementById('radioBox');
   var pos = (!spot && autore) ? FOTO_POSIZIONI[autore] : null;
   ['fotoMacaSx','fotoMacaDx'].forEach(function (id) {
@@ -1435,7 +1443,7 @@ function aggiornaFotoMaca(autore, spot) {
   if (box) box.classList.toggle('suona', attivo || libero > -1);
 }
 function impostaMedia(titoloCanzone, autore, spot) {
-  aggiornaFotoMaca(autore, spot);
+  aggiornaFotoMaca(autore, spot, titoloCanzone);
   mediaCorrente = {
     titolo: titoloCanzone || 'QLV Radio',
     autore: autore || 'QLV Radio',
@@ -2197,7 +2205,7 @@ function ascoltaLibero(n) {
   }
   libero = n;
   btn.textContent = 'MÀCA'; btn.classList.add('on');
-  aggiornaFotoMaca(autoreDi(brani[n]), false);
+  aggiornaFotoMaca(autoreDi(brani[n]), false, brani[n].titolo);
   badgeEvento('ascolto');
   impostaCanzoneReazione(idDi(brani[n]), true);
   impostaDedicaCorrente(idDi(brani[n]), true);
@@ -2413,6 +2421,7 @@ function avviaRadio() {
 function fermaRadio(fermataCompleta) {
   attivo = false; a.pause(); esci();
   var boxF = document.getElementById('radioBox'); if (boxF) boxF.classList.remove('suona');
+  segnaInOndaClassifica(null, null, true);
   btn.textContent = 'MÀCA e ascolta'; btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false'); btn.setAttribute('aria-label', 'MÀCA e ascolta, avvia la radio'); pannello.classList.remove('on');
   if (fermataCompleta) msg('Fermata', 'Premi MÀCA QUA per riprendere');
   else msg('In pausa', 'Premi MÀCA QUA per riprendere');
