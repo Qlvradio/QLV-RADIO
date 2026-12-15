@@ -2493,9 +2493,19 @@ new MutationObserver(function () {
 // ---------- Guera senza fermare la radio ----------
 // La Guera si apre sopra la home (stessa pagina): il lettore resta vivo.
 // "Torna alla radio" nella Guera chiude la vista e si ritrova tutto com'era.
-var gueraOverlay = document.getElementById('gueraOverlay');
-var gueraFrame = document.getElementById('gueraFrame');
-var miniPlayer = document.getElementById('miniPlayer');
+var gueraOverlay = document.createElement('div');
+gueraOverlay.id = 'gueraOverlay';
+gueraOverlay.setAttribute('aria-label', 'Guera dei Quartieri e dei Comuni');
+var gueraFrame = document.createElement('iframe');
+gueraFrame.id = 'gueraFrame';
+gueraFrame.title = 'Guera dei Quartieri e dei Comuni';
+var miniPlayer = document.createElement('button');
+miniPlayer.type = 'button';
+miniPlayer.id = 'miniPlayer';
+miniPlayer.hidden = true;
+gueraOverlay.appendChild(gueraFrame);
+gueraOverlay.appendChild(miniPlayer);
+document.body.appendChild(gueraOverlay);
 var miniTimer = null;
 function aggiornaMiniPlayer() {
   var suona = attivo || libero > -1;
@@ -2542,9 +2552,5 @@ miniPlayer.addEventListener('click', function () {
   aggiornaMiniPlayer();
 });
 </script>
-<div id="gueraOverlay" aria-label="Guera dei Quartieri e dei Comuni">
-  <iframe id="gueraFrame" title="Guera dei Quartieri e dei Comuni"></iframe>
-  <button type="button" id="miniPlayer" hidden></button>
-</div>
 </body>
 </html>
