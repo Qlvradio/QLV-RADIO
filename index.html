@@ -224,6 +224,13 @@ else badgeInit();
   .fotoMaca { flex:none; width:0; height:74px; border-radius:16px; border:2px solid rgba(255,209,0,.9); box-shadow:0 6px 16px rgba(0,0,0,.35); background-color:#0a2a6b; background-image:var(--qlv-foto-sprite); background-size:600% 600%; background-repeat:no-repeat; opacity:0; transform:scale(.6); transition:width .45s ease, opacity .35s ease, transform .45s cubic-bezier(.2,1.6,.4,1); }
   .radio.suona .fotoMaca { width:96px; opacity:1; transform:scale(1); }
   .radio.suona .fotoMaca.vuota { width:0; opacity:0; transform:scale(.6); border-width:0; }
+  /* Le foto pulsano a tempo col bottone MÀCA (stesso ritmo 1.15s) */
+  .radio.suona .fotoMaca:not(.vuota) { animation:fotoPulsa 1.15s ease-in-out infinite; }
+  #elenco li.attiva .fotoAutore { animation:fotoPulsa 1.15s ease-in-out infinite; border-color:#fff; }
+  @keyframes fotoPulsa {
+    0%,100% { transform:scale(1); box-shadow:0 6px 16px rgba(0,0,0,.35),0 0 0 0 rgba(255,209,0,.55); }
+    50% { transform:scale(1.07); box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 0 10px rgba(255,209,0,0); }
+  }
   @media (max-width:380px) { .radio.suona .fotoMaca { width:78px; height:66px; } }
   #play { position:relative; overflow:hidden; z-index:1; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:12px; flex:1 1 auto; min-width:0; min-height:56px; padding:9px 20px; border:2px solid #fff; border-radius:999px; background:var(--giallo); color:var(--notte); font-family:var(--display); font-weight:800; font-size:clamp(1.45rem,6vw,1.8rem); line-height:1; letter-spacing:.05em; white-space:nowrap; cursor:pointer; box-shadow:0 4px 0 var(--giallo2),0 10px 20px rgba(0,0,0,.32); transition:transform .12s, box-shadow .12s, flex .45s ease, font-size .45s ease; }
   #play::before { content:""; flex:none; width:0; height:0; border-left:17px solid var(--notte); border-top:11px solid transparent; border-bottom:11px solid transparent; margin-left:4px; }
@@ -429,7 +436,7 @@ else badgeInit();
     .suona .l, .suona .slogan, .suona .arcate { animation:none; }
     .on #stato::before, body, .on .eq i, #play.on, #elenco li { animation:none !important; }
     .emojiVolante { animation:none !important; display:none !important; }
-    #vaiClassifica .frecciaClassifica, body.canzone-suona #titolo, body.canzone-suona #autore { animation:none !important; }
+    #vaiClassifica .frecciaClassifica, body.canzone-suona #titolo, body.canzone-suona #autore, .radio.suona .fotoMaca, #elenco li.attiva .fotoAutore { animation:none !important; }
   }
 
   /* Badge ascoltatore: medaglie locali, streak, sblocco zoom. */
