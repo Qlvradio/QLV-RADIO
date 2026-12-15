@@ -192,6 +192,8 @@ else badgeInit();
   #vaiTerritori:focus-visible { outline:3px solid #fff; outline-offset:4px; }
   #territoriHome { max-width:520px; margin:8px auto 0; padding:0 14px; text-align:center; color:#fff; font-weight:700; font-size:.98rem; line-height:1.35; }
   #territoriHome .thTop { color:var(--giallo); font-weight:900; }
+  #territoriHome a { text-decoration:none; }
+  #territoriHome a.thMio { text-decoration:underline; text-underline-offset:3px; }
   #territoriHome .thMio { display:block; color:var(--tenue); font-weight:800; font-size:.92rem; }
   #territoriHome button.thMio { margin:2px auto 0; padding:4px 10px; border:0; border-radius:999px; background:transparent; color:var(--tenue); font-family:var(--testo); cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
   #territoriHome button.thMio:focus-visible { outline:3px solid #fff; outline-offset:3px; }
@@ -526,7 +528,7 @@ else badgeInit();
     </div>
     <div class="homeTasti">
       <a id="vaiClassifica" href="#classifica" aria-label="Vai alla classifica delle canzoni"><span aria-hidden="true">🏆</span> CLASSIFICA <small>scorri e vota</small> <span class="frecciaClassifica" aria-hidden="true">↓</span></a>
-      <a id="vaiTerritori" href="#territoriSezione" aria-label="Vai alla Guera dei Quartieri e dei Comuni"><span aria-hidden="true">⚔️</span> GUERA DEI QUARTIERI <span class="frecciaTerritori" aria-hidden="true">↓</span></a>
+      <a id="vaiTerritori" href="guera.html" aria-label="Apri la Guera dei Quartieri e dei Comuni"><span aria-hidden="true">⚔️</span> GUERA DEI QUARTIERI <span class="frecciaTerritori" aria-hidden="true">→</span></a>
     </div>
     <p id="territoriHome" aria-live="polite"></p>
 
@@ -593,46 +595,7 @@ else badgeInit();
   </div>
 </section>
 
-<section id="territoriSezione" aria-label="Guera dei Quartieri e dei Comuni">
-  <div class="territoriBox">
-    <h2>⚔️ Guera dei Quartieri e dei Comuni</h2>
-    <p id="territoriSotto">Difendi la tua bandiera: ogni voto vale 3 punti, ogni dedica 5, ogni reazione 1 per il tuo quartiere o comune.</p>
-    <p id="territoriMio" aria-live="polite"></p>
-    <button type="button" id="territoriScegli">🏳️ Scegli la tua bandiera</button>
-    <ol id="territoriLista"></ol>
-    <button type="button" id="territoriMostraTutti" hidden></button>
-  </div>
-</section>
-<dialog id="territorioDialog" aria-labelledby="territorioTit">
-  <h2 id="territorioTit">Di dove sei?</h2>
-  <p>Scegli il tuo quartiere di Verona o il tuo comune: voti, dediche e reazioni faranno punti per la tua bandiera. Puoi cambiarla una sola volta.</p>
-  <input id="territorioCerca" type="search" placeholder="Cerca quartiere, comune o frazione…" autocomplete="off" aria-label="Cerca quartiere, comune o frazione">
-  <div id="territorioOpzioni"></div>
-  <button type="button" id="territorioAggiungiApri">➕ Il mio posto non c'è: aggiungilo</button>
-  <div id="territorioAggiungi" hidden>
-    <label for="territorioNuovoNome">Nome del posto</label>
-    <input id="territorioNuovoNome" type="text" maxlength="40" placeholder="Es. la tua frazione o il tuo quartiere" autocomplete="off">
-    <label for="territorioNuovoTipo">Che cos'è?</label>
-    <select id="territorioNuovoTipo">
-      <option value="Frazione">Frazione</option>
-      <option value="Quartiere">Quartiere</option>
-      <option value="Comune">Comune</option>
-    </select>
-    <button type="button" id="territorioAggiungiInvia">Aggiungi e difendilo 🏳️</button>
-    <p id="territorioAggiungiStato" aria-live="polite"></p>
-    <div id="territorioSimile"></div>
-  </div>
-  <button type="button" id="territorioNonOra">Non ora</button>
-</dialog>
-
-<section id="territoriAdminSezione" aria-label="Territori aggiunti dagli utenti solo admin" hidden>
-  <div class="territoriAdminBox">
-    <h2 id="territoriAdminTitolo">🏳️ Posti aggiunti dagli utenti (solo admin): 0</h2>
-    <p id="territoriAdminStato" aria-live="polite"></p>
-    <div id="territoriAdminLista"></div>
-    <p id="territoriAdminVuoto">Nessun posto aggiunto dagli utenti</p>
-  </div>
-</section>
+<!-- Guera dei Quartieri e dei Comuni: pagina dedicata guera.html -->
 <section id="badgeSezione" aria-label="I tuoi badge QLV Radio">
   <div class="badgeBox">
     <h2>🏅 I tuoi badge</h2>
@@ -928,8 +891,8 @@ function controllaBandieraEliminata() {
       localStorage.removeItem('qlvTerritorioRimandata');
     } catch (e) {}
     renderTerritori();
-    // Niente modale automatica: l'invito resta in home/sezione e la
-    // scelta si riapre solo premendo Guera (o l'invito).
+    // Niente modale automatica in home: la scelta si riapre su
+    // guera.html premendo Guera o l'assaggio territori.
   }
 }
 function puntiTerritorio(n) {
@@ -945,7 +908,7 @@ function renderTerritori() {
   var mioEl = document.getElementById('territoriMio');
   var scegli = document.getElementById('territoriScegli');
   var mostra = document.getElementById('territoriMostraTutti');
-  if (!lista) return;
+  // Home: niente lista lunga (sta su guera.html), resta l'assaggio Top 3.
   var mio = mioTerritorioId(), mioT = territorioDi(mio);
   if (mioEl) mioEl.textContent = mioT
     ? 'La tua bandiera: ' + mioT.nome + (cambiBandiera() >= 1 ? ' (bandiera definitiva)' : ' (puoi cambiarla una volta)')
@@ -966,7 +929,7 @@ function renderTerritori() {
     ordinati.forEach(function (r) { if (r.t.id === mio) mia = r; });
     if (mia && mia.pos >= TERRITORI_VISIBILI) daMostrare = daMostrare.concat([mia]);
   }
-  lista.innerHTML = '';
+  if (lista) { lista.innerHTML = '';
   daMostrare.forEach(function (r) {
     var li = document.createElement('li');
     li.className = 'territorioRiga' + (r.t.id === mio ? ' mio' : '');
@@ -994,7 +957,7 @@ function renderTerritori() {
       admin.appendChild(meno); admin.appendChild(piu); li.appendChild(admin);
     }
     lista.appendChild(li);
-  });
+  }); }
   if (mostra) {
     mostra.hidden = ordinati.length <= TERRITORI_VISIBILI;
     mostra.textContent = territoriEspansa
@@ -1006,17 +969,15 @@ function renderTerritori() {
     // Assaggio homepage: primi 3 territori (posizioni, niente numeri
     // per il pubblico) + proprio territorio se scelto.
     home.innerHTML = '';
-    var top = document.createElement('span'); top.className = 'thTop';
+    var top = document.createElement('a'); top.className = 'thTop';
+    top.href = 'guera.html' + (isAdmin ? '?admin' : '');
     top.textContent = '⚔️ ' + ordinati.slice(0, 3).map(function (r) {
       return (r.pos + 1) + '° ' + r.t.nome;
     }).join(' · ');
     home.appendChild(top);
-    var mioHome = document.createElement(mioT ? 'span' : 'button');
+    var mioHome = document.createElement('a');
     mioHome.className = 'thMio';
-    if (!mioT) {
-      mioHome.type = 'button';
-      mioHome.onclick = function () { apriSceltaTerritorio(); };
-    }
+    mioHome.href = 'guera.html' + (isAdmin ? '?admin' : '');
     if (mioT) {
       var miaPos = null;
       ordinati.forEach(function (r) { if (r.t.id === mio) miaPos = r.pos; });
@@ -1269,12 +1230,14 @@ function apriSceltaTerritorio(daGuera) {
   territorioSceltaDaGuera = daGuera === true;
   renderSceltaTerritorio();
   var dlg = document.getElementById('territorioDialog');
+  if (!dlg) { location.href = 'guera.html' + (isAdmin ? '?admin' : ''); return; }
   if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
   var cerca = document.getElementById('territorioCerca');
   if (cerca) { cerca.value = ''; renderSceltaTerritorio(); }
 }
 function chiudiSceltaTerritorio() {
   var dlg = document.getElementById('territorioDialog');
+  if (!dlg) return;
   if (dlg.close) dlg.close(); else dlg.removeAttribute('open');
 }
 function scegliTerritorio(t) {
@@ -1332,9 +1295,8 @@ function avviaTerritori() {
   });
   var inviaAggiungi = document.getElementById('territorioAggiungiInvia');
   if (inviaAggiungi) inviaAggiungi.addEventListener('click', function () { aggiungiTerritorioCustom(false); });
-  // "Di dove sei?" NON si apre all'apertura della pagina: solo
-  // premendo il tasto Guera (senza bandiera) o l'invito discreto
-  // in home / il tasto nella sezione territori.
+  // In home "Di dove sei?" NON si apre mai da solo: la scelta
+  // bandiera vive su guera.html (tasto Guera / assaggio Top 3).
 }
 
 var canzoneCondivisaIndice = -1;
@@ -2429,14 +2391,11 @@ document.getElementById('vaiClassifica').addEventListener('click', function (e) 
   }
 });
 
-// Pulsante homepage Guera: senza bandiera apre "Di dove sei?",
-// con bandiera scrolla diretto alla classifica territori.
+// Pulsante homepage Guera: apre la pagina dedicata guera.html
+// (stessa scheda). Lì, senza bandiera, esce "Di dove sei?".
+// In vista admin il link conserva ?admin.
 var vaiTerritoriBtn = document.getElementById('vaiTerritori');
-if (vaiTerritoriBtn) vaiTerritoriBtn.addEventListener('click', function (e) {
-  e.preventDefault();
-  if (!mioTerritorioId()) apriSceltaTerritorio(true);
-  else scrollTerritori();
-});
+if (vaiTerritoriBtn && isAdmin) vaiTerritoriBtn.href = 'guera.html?admin';
 
 // ---------- Aggiungi alla schermata Home ----------
 var invito = null, chip = document.getElementById('home');
