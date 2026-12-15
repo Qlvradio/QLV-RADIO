@@ -233,6 +233,14 @@ else badgeInit();
     50% { transform:scale(1.13); box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 0 14px rgba(255,209,0,0); }
   }
   @media (max-width:380px) { .radio.suona .fotoMaca { width:78px; height:66px; } }
+  /* Cerchio posizione in classifica a destra di MÀCA: tutto dentro i bordi */
+  .posizioneMaca { flex:none; width:0; height:84px; border-radius:50%; border:2px solid #fff; background:var(--giallo); color:var(--notte); display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; text-align:center; opacity:0; transform:scale(.6); transition:width .45s ease, opacity .35s ease, transform .45s cubic-bezier(.2,1.6,.4,1); box-shadow:0 6px 16px rgba(0,0,0,.35); }
+  .posizioneMaca b { font-family:var(--display); font-size:1.7rem; line-height:1; white-space:nowrap; }
+  .posizioneMaca small { font-size:.58rem; font-weight:800; line-height:1.1; white-space:nowrap; }
+  .radio.suona .posizioneMaca { width:84px; opacity:1; transform:scale(1); }
+  .radio.suona .posizioneMaca.vuota { width:0; opacity:0; transform:scale(.6); border-width:0; }
+  .radio.suona .posizioneMaca:not(.vuota) { animation:fotoPulsa 1.15s ease-in-out infinite; }
+  @media (max-width:380px) { .radio.suona .posizioneMaca { width:72px; height:72px; } .posizioneMaca b { font-size:1.45rem; } }
   #play { position:relative; overflow:hidden; z-index:1; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:12px; flex:1 1 auto; min-width:0; min-height:56px; padding:9px 20px; border:2px solid #fff; border-radius:999px; background:var(--giallo); color:var(--notte); font-family:var(--display); font-weight:800; font-size:clamp(1.45rem,6vw,1.8rem); line-height:1; letter-spacing:.05em; white-space:nowrap; cursor:pointer; box-shadow:0 4px 0 var(--giallo2),0 10px 20px rgba(0,0,0,.32); transition:transform .12s, box-shadow .12s, flex .45s ease, font-size .45s ease; }
   #play::before { content:""; flex:none; width:0; height:0; border-left:17px solid var(--notte); border-top:11px solid transparent; border-bottom:11px solid transparent; margin-left:4px; }
   #play.on::before { width:17px; height:20px; margin:0; border:0; border-radius:2px; background:linear-gradient(to right,var(--notte) 0 6px,transparent 6px 11px,var(--notte) 11px 17px); }
@@ -437,7 +445,7 @@ else badgeInit();
     .suona .l, .suona .slogan, .suona .arcate { animation:none; }
     .on #stato::before, body, .on .eq i, #play.on, #elenco li { animation:none !important; }
     .emojiVolante { animation:none !important; display:none !important; }
-    #vaiClassifica .frecciaClassifica, body.canzone-suona #titolo, body.canzone-suona #autore, .radio.suona .fotoMaca, #elenco li.attiva .fotoAutore, #elenco li.inOnda .fotoAutore { animation:none !important; }
+    #vaiClassifica .frecciaClassifica, body.canzone-suona #titolo, body.canzone-suona #autore, .radio.suona .fotoMaca, .radio.suona .posizioneMaca, #elenco li.attiva .fotoAutore, #elenco li.inOnda .fotoAutore { animation:none !important; }
   }
 
   /* Badge ascoltatore: medaglie locali, streak, sblocco zoom. */
@@ -546,11 +554,6 @@ else badgeInit();
       <div class="autoreCondivisa"></div>
       <button type="button" id="ascoltaCondivisa">▶ Premi per ascoltare</button>
     </div>
-    <div class="homeTasti">
-      <a id="vaiClassifica" href="#classifica" aria-label="Vai alla classifica delle canzoni"><span aria-hidden="true">🏆</span> CLASSIFICA <small>scorri e vota</small> <span class="frecciaClassifica" aria-hidden="true">↓</span></a>
-      <a id="vaiTerritori" href="guera.html" aria-label="Apri la Guera dei Quartieri e dei Comuni"><span aria-hidden="true">⚔️</span> GUERA DEI QUARTIERI <span class="frecciaTerritori" aria-hidden="true">→</span></a>
-    </div>
-    <p id="territoriHome" aria-live="polite"></p>
 
     <div id="reazioni" aria-label="Reazioni live alla canzone">
       <p id="reazioniTitolo">Come la senti?</p>
@@ -579,9 +582,14 @@ else badgeInit();
     <div class="radio" id="radioBox">
       <span class="fotoMaca" id="fotoMacaSx" role="img" aria-label="Foto del gruppo in onda"></span>
       <button id="play" type="button" disabled aria-pressed="false" aria-label="MÀCA e ascolta, avvia la radio">MÀCA e ascolta</button>
-      <span class="fotoMaca" id="fotoMacaDx" role="img" aria-label="Foto del gruppo in onda"></span>
+      <span class="posizioneMaca vuota" id="posizioneMaca" role="img" aria-label="Posizione in classifica della canzone in onda"><b id="posizioneNum"></b><small>in classifica</small></span>
     </div>
     <div id="cont" hidden><span id="num">0</span> in ascolto adesso</div>
+    <div class="homeTasti">
+      <a id="vaiClassifica" href="#classifica" aria-label="Vai alla classifica delle canzoni"><span aria-hidden="true">🏆</span> CLASSIFICA <small>scorri e vota</small> <span class="frecciaClassifica" aria-hidden="true">↓</span></a>
+      <a id="vaiTerritori" href="guera.html" aria-label="Apri la Guera dei Quartieri e dei Comuni"><span aria-hidden="true">⚔️</span> GUERA DEI QUARTIERI <span class="frecciaTerritori" aria-hidden="true">→</span></a>
+    </div>
+    <p id="territoriHome" aria-live="polite"></p>
 </div>
 </section>
 
@@ -1419,17 +1427,33 @@ function aggiornaTitoloDocumento(inRiproduzione) {
       : titoloBase;
   } catch (e) {}
 }
+var inOndaIdx = -1, posizioniClassifica = {};
+function aggiornaCerchioPosizione() {
+  var el = document.getElementById('posizioneMaca'), num = document.getElementById('posizioneNum');
+  if (!el || !num) return;
+  var pos = inOndaIdx > -1 ? posizioniClassifica[inOndaIdx] : null;
+  if (pos) {
+    num.textContent = pos + '°';
+    el.classList.remove('vuota');
+    el.setAttribute('aria-label', pos + '° in classifica');
+  } else {
+    el.classList.add('vuota');
+  }
+}
 function segnaInOndaClassifica(titolo, autore, spot) {
+  inOndaIdx = -1;
   righe.forEach(function (r, n) {
     var on = !spot && brani[n] && brani[n].titolo === titolo && autoreDi(brani[n]) === autore;
     r.li.classList.toggle('inOnda', !!on);
+    if (on) inOndaIdx = n;
   });
+  aggiornaCerchioPosizione();
 }
 function aggiornaFotoMaca(autore, spot, titolo) {
   segnaInOndaClassifica(titolo, autore, spot);
   var box = document.getElementById('radioBox');
   var pos = (!spot && autore) ? FOTO_POSIZIONI[autore] : null;
-  ['fotoMacaSx','fotoMacaDx'].forEach(function (id) {
+  ['fotoMacaSx'].forEach(function (id) {
     var el = document.getElementById(id);
     if (!el) return;
     if (pos) {
@@ -2131,6 +2155,7 @@ function ordina() {
     var r = righe[n], c = voti[idDi(brani[n])] || 0;
     ul.appendChild(r.li);
     r.pos.textContent = pos + 1;
+    posizioniClassifica[n] = pos + 1;
     if (r.contaTesto) r.contaTesto.textContent = isAdmin ? (c === 1 ? '1 voto' : c + ' voti') : '';
     r.conta.style.display = isAdmin ? '' : 'none';
     if (r.togliBtn) r.togliBtn.disabled = c <= 0;
@@ -2138,6 +2163,7 @@ function ordina() {
     r.li.classList.toggle('top2', pos === 1 && c > 0);
   });
   if (f && f !== document.body && f.focus) f.focus();
+  if (typeof aggiornaCerchioPosizione === 'function') aggiornaCerchioPosizione();
 }
 function seguiVoti() {
   if (!db || seguendo) return;
