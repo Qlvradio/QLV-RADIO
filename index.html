@@ -219,14 +219,20 @@ else badgeInit();
   .eq i:nth-child(2){animation-delay:.12s}.eq i:nth-child(3){animation-delay:.24s}.eq i:nth-child(4){animation-delay:.06s}.eq i:nth-child(5){animation-delay:.3s}
   /* MÀCA QUA fine: stessa forma a pillola dei tasti Classifica/Guera,
      a tutta larghezza, così la home resta compatta. */
-  .radio { position:relative; width:min(100%,460px); margin:14px auto 12px; }
-  #play { position:relative; overflow:hidden; z-index:1; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:12px; width:100%; min-height:56px; padding:9px 20px; border:2px solid #fff; border-radius:999px; background:var(--giallo); color:var(--notte); font-family:var(--display); font-weight:800; font-size:clamp(1.45rem,6vw,1.8rem); line-height:1; letter-spacing:.05em; white-space:nowrap; cursor:pointer; box-shadow:0 4px 0 var(--giallo2),0 10px 20px rgba(0,0,0,.32); transition:transform .12s, box-shadow .12s; }
+  .radio { position:relative; width:min(100%,460px); margin:14px auto 12px; display:flex; align-items:center; justify-content:center; gap:0; transition:gap .45s ease; }
+  .radio.suona { gap:10px; }
+  .fotoMaca { flex:none; width:0; height:74px; border-radius:16px; border:2px solid rgba(255,209,0,.9); box-shadow:0 6px 16px rgba(0,0,0,.35); background-color:#0a2a6b; background-image:var(--qlv-foto-sprite); background-size:600% 600%; background-repeat:no-repeat; opacity:0; transform:scale(.6); transition:width .45s ease, opacity .35s ease, transform .45s cubic-bezier(.2,1.6,.4,1); }
+  .radio.suona .fotoMaca { width:96px; opacity:1; transform:scale(1); }
+  .radio.suona .fotoMaca.vuota { width:0; opacity:0; transform:scale(.6); border-width:0; }
+  @media (max-width:380px) { .radio.suona .fotoMaca { width:78px; height:66px; } }
+  #play { position:relative; overflow:hidden; z-index:1; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:12px; flex:1 1 auto; min-width:0; min-height:56px; padding:9px 20px; border:2px solid #fff; border-radius:999px; background:var(--giallo); color:var(--notte); font-family:var(--display); font-weight:800; font-size:clamp(1.45rem,6vw,1.8rem); line-height:1; letter-spacing:.05em; white-space:nowrap; cursor:pointer; box-shadow:0 4px 0 var(--giallo2),0 10px 20px rgba(0,0,0,.32); transition:transform .12s, box-shadow .12s, flex .45s ease, font-size .45s ease; }
   #play::before { content:""; flex:none; width:0; height:0; border-left:17px solid var(--notte); border-top:11px solid transparent; border-bottom:11px solid transparent; margin-left:4px; }
   #play.on::before { width:17px; height:20px; margin:0; border:0; border-radius:2px; background:linear-gradient(to right,var(--notte) 0 6px,transparent 6px 11px,var(--notte) 11px 17px); }
   #play:active:not(:disabled) { transform:translateY(3px); box-shadow:0 1px 0 var(--giallo2),0 6px 14px rgba(0,0,0,.3); }
   #play:disabled { opacity:.55; cursor:default; }
   #play:focus-visible { outline:3px solid var(--chiaro); outline-offset:4px; }
   /* Pulsante solo mentre la radio suona (classe .on da avviaRadio). */
+  #play.on { flex:0 1 150px; font-size:1.55rem; padding:9px 8px; }
   #play.on:not(:disabled) { animation:macaPulsa 1.15s ease-in-out infinite; }
   @keyframes macaPulsa {
     0%,100% { transform:scale(1); box-shadow:0 4px 0 var(--giallo2),0 0 0 0 rgba(255,209,0,.55),0 10px 20px rgba(0,0,0,.32); }
@@ -556,8 +562,10 @@ else badgeInit();
     <div id="emojiVolanti" aria-hidden="true"></div>
     <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <audio id="a"></audio>
-    <div class="radio">
+    <div class="radio" id="radioBox">
+      <span class="fotoMaca" id="fotoMacaSx" role="img" aria-label="Foto del gruppo in onda"></span>
       <button id="play" type="button" disabled aria-pressed="false" aria-label="MÀCA e ascolta, avvia la radio">MÀCA e ascolta</button>
+      <span class="fotoMaca" id="fotoMacaDx" role="img" aria-label="Foto del gruppo in onda"></span>
     </div>
     <div id="cont" hidden><span id="num">0</span> in ascolto adesso</div>
 </div>
@@ -1397,7 +1405,24 @@ function aggiornaTitoloDocumento(inRiproduzione) {
       : titoloBase;
   } catch (e) {}
 }
+function aggiornaFotoMaca(autore, spot) {
+  var box = document.getElementById('radioBox');
+  var pos = (!spot && autore) ? FOTO_POSIZIONI[autore] : null;
+  ['fotoMacaSx','fotoMacaDx'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (pos) {
+      el.classList.remove('vuota');
+      el.style.backgroundPosition = (pos[0] * 100 / 5) + '% ' + (pos[1] * 100 / 5) + '%';
+      el.setAttribute('aria-label', 'Foto di ' + autore);
+    } else {
+      el.classList.add('vuota');
+    }
+  });
+  if (box) box.classList.toggle('suona', attivo || libero > -1);
+}
 function impostaMedia(titoloCanzone, autore, spot) {
+  aggiornaFotoMaca(autore, spot);
   mediaCorrente = {
     titolo: titoloCanzone || 'QLV Radio',
     autore: autore || 'QLV Radio',
@@ -2148,6 +2173,8 @@ function fermaLibero() {
 function ascoltaLibero(n) {
   if (libero === n) {
     fermaLibero(); esci(); pannello.classList.remove('on');
+    btn.textContent = 'MÀCA e ascolta'; btn.classList.remove('on');
+    var boxS = document.getElementById('radioBox'); if (boxS) boxS.classList.remove('suona');
     msg('Fermata', 'Scegli una canzone o premi MÀCA QUA');
     return;
   }
@@ -2156,6 +2183,8 @@ function ascoltaLibero(n) {
     btn.textContent = 'MÀCA e ascolta'; btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false'); btn.setAttribute('aria-label', 'MÀCA e ascolta, avvia la radio');
   }
   libero = n;
+  btn.textContent = 'MÀCA'; btn.classList.add('on');
+  aggiornaFotoMaca(autoreDi(brani[n]), false);
   badgeEvento('ascolto');
   impostaCanzoneReazione(idDi(brani[n]), true);
   impostaDedicaCorrente(idDi(brani[n]), true);
@@ -2340,6 +2369,8 @@ a.onended = function () {
   if (attivo) { sincronizza(); return; }
   if (libero > -1) {
     libero = -1; aggiornaRighe(); esci(); pannello.classList.remove('on');
+    btn.textContent = 'MÀCA e ascolta'; btn.classList.remove('on');
+    var boxE = document.getElementById('radioBox'); if (boxE) boxE.classList.remove('suona');
     msg('Brano finito', 'Scegli un\'altra canzone o premi MÀCA QUA');
   }
 };
@@ -2364,10 +2395,11 @@ function avviaRadio() {
   if (attivo) return;
   fermaLibero();
   attivo = true; badgeEvento('ascolto'); sincronizza(); entra();
-  btn.textContent = 'MÀCA e ascolta'; btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true'); btn.setAttribute('aria-label', 'MÀCA e ascolta, radio in onda: premi per fermarla'); pannello.classList.add('on');
+  btn.textContent = 'MÀCA'; btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true'); btn.setAttribute('aria-label', 'MÀCA e ascolta, radio in onda: premi per fermarla'); pannello.classList.add('on');
 }
 function fermaRadio(fermataCompleta) {
   attivo = false; a.pause(); esci();
+  var boxF = document.getElementById('radioBox'); if (boxF) boxF.classList.remove('suona');
   btn.textContent = 'MÀCA e ascolta'; btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false'); btn.setAttribute('aria-label', 'MÀCA e ascolta, avvia la radio'); pannello.classList.remove('on');
   if (fermataCompleta) msg('Fermata', 'Premi MÀCA QUA per riprendere');
   else msg('In pausa', 'Premi MÀCA QUA per riprendere');
