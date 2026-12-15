@@ -239,6 +239,12 @@ else badgeInit();
     50% { transform:scale(1.035); box-shadow:0 4px 0 var(--giallo2),0 0 0 13px rgba(255,209,0,0),0 12px 24px rgba(0,0,0,.36); }
   }
 
+  /* Guera dentro la stessa pagina: la radio continua a suonare */
+  #gueraOverlay { position:fixed; inset:0; z-index:900; background:#07225c; display:none; }
+  #gueraOverlay.aperto { display:block; }
+  #gueraFrame { width:100%; height:100%; border:0; display:block; }
+  #miniPlayer { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); z-index:2; max-width:min(92vw,460px); padding:10px 18px; border:2px solid #fff; border-radius:999px; background:var(--giallo); color:var(--notte); font-family:var(--display); font-weight:800; font-size:1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; box-shadow:0 6px 0 var(--giallo2),0 12px 24px rgba(0,0,0,.4); }
+  #miniPlayer[hidden] { display:none; }
   #cont { margin-top:2px; font-weight:600; color:var(--giallo); }
 
   .canzoni { margin-top:6px; text-align:left; }
@@ -2483,6 +2489,62 @@ document.getElementById('fMie').onclick = function () { soloMie = true; applicaF
 new MutationObserver(function () {
   document.body.classList.toggle('suona', pannello.classList.contains('on'));
 }).observe(pannello, { attributes: true, attributeFilter: ['class'] });
+
+// ---------- Guera senza fermare la radio ----------
+// La Guera si apre sopra la home (stessa pagina): il lettore resta vivo.
+// "Torna alla radio" nella Guera chiude la vista e si ritrova tutto com'era.
+var gueraOverlay = document.getElementById('gueraOverlay');
+var gueraFrame = document.getElementById('gueraFrame');
+var miniPlayer = document.getElementById('miniPlayer');
+var miniTimer = null;
+function aggiornaMiniPlayer() {
+  var suona = attivo || libero > -1;
+  miniPlayer.hidden = !suona;
+  if (suona) {
+    var t = mediaCorrente && !mediaCorrente.spot
+      ? mediaCorrente.titolo + ' — ' + mediaCorrente.autore
+      : 'QLV Radio in onda';
+    miniPlayer.textContent = '⏸ MÀCA · ' + t;
+  }
+}
+function apriGuera() {
+  if (!gueraFrame.getAttribute('src')) {
+    gueraFrame.src = 'guera.html' + (isAdmin ? '?admin' : '');
+  }
+  gueraOverlay.classList.add('aperto');
+  document.body.style.overflow = 'hidden';
+  aggiornaMiniPlayer();
+  if (miniTimer) clearInterval(miniTimer);
+  miniTimer = setInterval(aggiornaMiniPlayer, 1000);
+  try { history.pushState({ guera: true }, '', '#guera'); } catch (e) {}
+}
+function chiudiGuera(daStoria) {
+  if (!gueraOverlay.classList.contains('aperto')) return;
+  gueraOverlay.classList.remove('aperto');
+  document.body.style.overflow = '';
+  if (miniTimer) { clearInterval(miniTimer); miniTimer = null; }
+  if (!daStoria) { try { history.back(); } catch (e) {} }
+  renderTerritori();
+}
+document.addEventListener('click', function (e) {
+  var a = e.target && e.target.closest ? e.target.closest('a[href^="guera.html"]') : null;
+  if (!a) return;
+  e.preventDefault();
+  apriGuera();
+});
+window.addEventListener('message', function (e) {
+  if (e.data === 'qlv-chiudi-guera') chiudiGuera(false);
+});
+window.addEventListener('popstate', function () { chiudiGuera(true); });
+miniPlayer.addEventListener('click', function () {
+  if (attivo) fermaRadio(false);
+  else if (libero > -1) ascoltaLibero(libero);
+  aggiornaMiniPlayer();
+});
 </script>
+<div id="gueraOverlay" aria-label="Guera dei Quartieri e dei Comuni">
+  <iframe id="gueraFrame" title="Guera dei Quartieri e dei Comuni"></iframe>
+  <button type="button" id="miniPlayer" hidden></button>
+</div>
 </body>
 </html>

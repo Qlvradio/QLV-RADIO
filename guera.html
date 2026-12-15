@@ -795,6 +795,14 @@ function condividiGuera(btn) {
 }
 document.getElementById('condividiGuera').addEventListener('click', function () { condividiGuera(this); });
 if (isAdmin) document.getElementById('tornaRadio').href = 'index.html?admin';
+// Dentro la home (iframe): "Torna alla radio" chiude la vista Guera
+// senza ricaricare la pagina, così la radio continua a suonare.
+if (window.parent !== window) {
+  document.getElementById('tornaRadio').addEventListener('click', function (e) {
+    e.preventDefault();
+    window.parent.postMessage('qlv-chiudi-guera', '*');
+  });
+}
 // Stesso Firebase e stessi nodi della radio: nessuna regola nuova.
 (function avviaGuera() {
   if (!DATABASE_URL || typeof firebase === 'undefined' || !firebase.database) { renderTerritori(); if (!mioTerritorioId()) apriSceltaTerritorio(true); return; }
