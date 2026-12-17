@@ -539,7 +539,15 @@ else badgeInit();
 .newEntry{animation:newEntryPulse 1s ease-in-out infinite;position:absolute;top:-10px;right:-14px;width:52px;height:52px;background:#e01e28;color:#fff;font-weight:900;font-size:9px;line-height:1.05;display:flex;align-items:center;justify-content:center;text-align:center;clip-path:polygon(50% 0%,59% 12%,72% 4%,76% 17%,90% 14%,88% 28%,100% 33%,92% 44%,100% 55%,89% 61%,95% 74%,82% 76%,84% 90%,71% 85%,66% 98%,55% 88%,44% 100%,38% 87%,25% 94%,24% 80%,10% 84%,13% 70%,0% 63%,9% 53%,0% 41%,12% 35%,7% 21%,21% 22%,22% 8%,34% 15%,42% 3%);transform:rotate(12deg);z-index:3;pointer-events:none;padding:8px;box-sizing:border-box}
 .newEntryOnda{display:inline-flex;position:relative;top:auto;right:auto;width:48px;height:48px;font-size:8px;vertical-align:middle;margin-left:10px}
 </style>
-</head>
+<style>
+#ticker{max-width:640px;margin:14px auto 4px;background:var(--giallo);color:var(--notte);border-radius:999px;overflow:hidden;white-space:nowrap;font-weight:800;padding:10px 0}
+#tickerTesto{display:inline-block;padding-left:100%;animation:scorri 28s linear infinite}
+@keyframes scorri{to{transform:translateX(-100%)}}
+#scriviMsg{margin:8px auto 2px;padding:10px 22px;border:2px solid #fff;border-radius:999px;background:#0E3585;color:#fff;font-weight:800;font-size:1rem;cursor:pointer}
+#msgDialog{border:none;border-radius:20px;padding:22px;max-width:92vw;width:420px}
+#msgDialog input,#msgDialog textarea{width:100%;margin:6px 0 12px;padding:12px;border:2px solid #35579A;border-radius:12px;font-size:1.05rem;box-sizing:border-box}
+.msgAdminRiga{border:1px solid #FF7AA8;border-radius:14px;padding:10px;margin:0 0 8px;text-align:left}
+</style></head>
 <body>
 <header class="testata">
   <button id="home" class="chip" type="button">+ Aggiungi alla Home</button>
@@ -553,7 +561,10 @@ else badgeInit();
     <div id="stato" role="status">Caricamento...</div>
     <div id="titolo" aria-live="polite"></div>
     <div id="autore"></div>
-    <div id="prossima"></div>
+    <div id="prossima"></div><div id="ticker" aria-label="Messaggi degli ascoltatori"><span id="tickerTesto">💬 Scrivi un messaggio e fallo scorrere in radio!</span></div>
+<button id="scriviMsg" type="button">💬 Scrivi un messaggio</button>
+<section id="msgAdmin" hidden style="max-width:520px;margin:18px auto;padding:0 16px"><h2>💬 Messaggi (solo admin)</h2><div id="msgAdminLista"></div></section>
+<dialog id="msgDialog"><h2>💬 Scrivi un messaggio</h2><label>Il tuo nome<input id="msgNome" maxlength="30" placeholder="Es. Marco da Borgo Roma"></label><label>Messaggio<textarea id="msgTesto" maxlength="140" rows="3" placeholder="Scrivi qui..."></textarea></label><p id="msgStato"></p><button type="button" id="msgAnnulla">Annulla</button> <button type="button" id="msgInvia">Invia</button></dialog>
     <div id="canzoneCondivisa" hidden aria-live="polite">
       <div class="etichettaCondivisa">🎶 Ti hanno condiviso questa canzone</div>
       <div class="fotoCondivisa" role="img" aria-label="Foto del gruppo"></div>
@@ -1901,6 +1912,43 @@ function eliminaDedica(key, btn) {
     dedicheAdminStato('Regole non ancora aggiornate: dedica non eliminata.');
   });
 }
+
+var messaggiAttivi={}, messaggiNascosti={};
+function haTelefono(t){var d=String(t).replace(/[^0-9]/g,'');return d.length>=7;}
+function renderTicker(){
+  var lista=Object.keys(messaggiAttivi).filter(function(k){return !messaggiNascosti[k];}).map(function(k){return messaggiAttivi[k];}).sort(function(a,b){return a.ts-b.ts;});
+  var el=document.getElementById('tickerTesto');
+  el.textContent=lista.length?lista.map(function(m){return '💬 '+m.da+': '+m.frase;}).join('   •   '):'💬 Scrivi un messaggio e fallo scorrere in radio!';
+  var adm=document.getElementById('msgAdmin');
+  if(adm && typeof adminMode!=='undefined' && adminMode){adm.hidden=false;
+    var box=document.getElementById('msgAdminLista');box.innerHTML='';
+    Object.keys(messaggiAttivi).filter(function(k){return !messaggiNascosti[k];}).forEach(function(k){var m=messaggiAttivi[k];
+      var r=document.createElement('div');r.className='msgAdminRiga';r.textContent=m.da+': '+m.frase+' ';
+      var b=document.createElement('button');b.textContent='Elimina';b.onclick=function(){codiceAdmin().then(function(c){if(c)db.ref('dediche-nascoste/'+k).set(true);});};
+      r.appendChild(b);box.appendChild(r);});
+  }
+}
+function avviaMessaggi(){
+  if(!db)return;
+  db.ref('dediche').orderByChild('ts').startAt(Date.now()-7*24*3600*1000).on('value',function(snap){
+    messaggiAttivi={};var v=snap.val()||{};
+    Object.keys(v).forEach(function(k){if(v[k]&&v[k].songId==='__messaggi__')messaggiAttivi[k]=v[k];});
+    renderTicker();
+  });
+  db.ref('dediche-nascoste').on('value',function(snap){messaggiNascosti=snap.val()||{};renderTicker();});
+  var dlg=document.getElementById('msgDialog');
+  document.getElementById('scriviMsg').onclick=function(){dlg.showModal();};
+  document.getElementById('msgAnnulla').onclick=function(){dlg.close();};
+  document.getElementById('msgInvia').onclick=function(){
+    var nome=document.getElementById('msgNome').value.trim().slice(0,30);
+    var testo=document.getElementById('msgTesto').value.trim().slice(0,140);
+    var stato=document.getElementById('msgStato');
+    if(!nome||!testo){stato.textContent='Scrivi nome e messaggio.';return;}
+    if(haTelefono(nome+' '+testo)){stato.textContent='Numeri di telefono non ammessi.';return;}
+    if(typeof testoDedicaPulito==='function'&&(!testoDedicaPulito(nome)||!testoDedicaPulito(testo))){stato.textContent='Messaggio non ammesso.';return;}
+    db.ref('dediche').push({songId:'__messaggi__',da:nome,per:'tutti',frase:testo,ts:Date.now()}).then(function(){dlg.close();document.getElementById('msgTesto').value='';});
+  };
+}
 function avviaDediche() { return; // dediche tolte 2026-12-17
 
   if (!db) { dedicheCollegate = false; return; }
@@ -2306,7 +2354,7 @@ function avviaContatore() {
     firebase.initializeApp({ databaseURL: DATABASE_URL });
     db = firebase.database();
     avviaSuperVotiLive();
-    avviaDediche();
+    avviaMessaggi();
     avviaTerritori();
     if (reazioneSongId) seguiTotaliReazione();
     if (location.search.indexOf('admin') > -1) {
