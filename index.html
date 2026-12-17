@@ -1920,7 +1920,7 @@ function renderTicker(){
   var el=document.getElementById('tickerTesto');
   el.textContent=lista.length?lista.map(function(m){return '💬 '+m.da+': '+m.frase;}).join('   •   '):'💬 Scrivi un messaggio e fallo scorrere in radio!';
   var adm=document.getElementById('msgAdmin');
-  if(adm && typeof adminMode!=='undefined' && adminMode){adm.hidden=false;
+  if(adm && isAdmin){adm.hidden=false;
     var box=document.getElementById('msgAdminLista');box.innerHTML='';
     Object.keys(messaggiAttivi).filter(function(k){return !messaggiNascosti[k];}).forEach(function(k){var m=messaggiAttivi[k];
       var r=document.createElement('div');r.className='msgAdminRiga';r.textContent=m.da+': '+m.frase+' ';
