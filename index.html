@@ -2328,14 +2328,14 @@ function riempi() {
     }
     cbt.setAttribute('aria-label', 'Condividi ' + nomeCompleto(b));
     cbt.onclick = function () { condividiCanzone(n, cbt); };
-    az.appendChild(conta); az.appendChild(bt); az.appendChild(vb); az.appendChild(dbt); az.appendChild(cbt);
+    az.appendChild(conta); az.appendChild(bt); az.appendChild(vb); az.appendChild(cbt);
     corpo.appendChild(nome); if (autore) corpo.appendChild(autore);
     li.appendChild(pos);
     var fotoPos = FOTO_POSIZIONI[au];
     if (fotoPos) { var foto = document.createElement('span'); foto.className = 'fotoAutore'; foto.setAttribute('role','img'); foto.setAttribute('aria-label','Foto di ' + au); foto.style.backgroundPosition = (fotoPos[0] * 100 / 5) + '% ' + (fotoPos[1] * 100 / 5) + '%'; if (eNuova(b)) { var wrap=document.createElement('span'); wrap.className='fotoWrap'; wrap.appendChild(foto); wrap.appendChild(badgeNewEntry()); li.appendChild(wrap); } else li.appendChild(foto); }
     li.appendChild(corpo); li.appendChild(az);
     ul.appendChild(li);
-    righe.push({ li: li, pos: num, conta: conta, contaTesto: contaTesto, togliBtn: togliBtn, aggiungiBtn: aggiungiBtn, bt: bt, vb: vb, dbt: dbt, cbt: cbt, badgeCondiv: badgeCondiv, nome: nome, autore: autore });
+    righe.push({ li: li, pos: num, conta: conta, contaTesto: contaTesto, togliBtn: togliBtn, aggiungiBtn: aggiungiBtn, bt: bt, vb: vb, cbt: cbt, badgeCondiv: badgeCondiv, nome: nome, autore: autore });
   });
   ordina(); aggiornaRighe(); seguiCondivisioni(); aggiornaBadgeCondivisioni();
   document.getElementById('titoloElenco').textContent = db ? 'Classifica' : 'Le canzoni';
