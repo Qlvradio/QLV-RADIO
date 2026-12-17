@@ -554,7 +554,6 @@ else badgeInit();
     <div id="titolo" aria-live="polite"></div>
     <div id="autore"></div>
     <div id="prossima"></div>
-    <div id="dedicaOra" hidden aria-live="polite"><div class="dedicaTesto"></div><div class="dedicaFrase"></div></div>
     <div id="canzoneCondivisa" hidden aria-live="polite">
       <div class="etichettaCondivisa">🎶 Ti hanno condiviso questa canzone</div>
       <div class="fotoCondivisa" role="img" aria-label="Foto del gruppo"></div>
@@ -624,21 +623,12 @@ else badgeInit();
 
 </main>
 
-<section id="dedicheAdminSezione" aria-label="Dediche attive solo admin" hidden>
-  <div class="dedicheAdminBox">
-    <h2 id="dedicheAdminTitolo">💌 Dediche attive (solo admin): 0</h2>
-    <p id="dedicheAdminStato" aria-live="polite"></p>
-    <div id="dedicheAdminLista"></div>
-    <p id="dedicheAdminVuoto">Nessuna dedica attiva</p>
-  </div>
-</section>
-
 <!-- Guera dei Quartieri e dei Comuni: pagina dedicata guera.html -->
 <section id="badgeSezione" aria-label="I tuoi badge QLV Radio">
   <div class="badgeBox">
     <h2>🏅 I tuoi badge</h2>
     <p id="badgeStreak">🔥 Serie: 0 giorni di fila</p>
-    <p id="badgeSotto">Ascolta, vota, dedica e reagisci per sbloccare le medaglie veronesi.</p>
+    <p id="badgeSotto">Ascolta, vota e reagisci per sbloccare le medaglie veronesi.</p>
     <div id="badgeGriglia"></div>
   </div>
 </section>
@@ -654,23 +644,6 @@ else badgeInit();
   <h2 id="guidaTit">Aggiungi QLV RADIO alla Home</h2>
   <div id="guidaCorpo"></div>
   <button type="button" id="guidaChiudi">CHIUDI</button>
-</dialog>
-
-
-<dialog id="dedicaDialog" aria-labelledby="dedicaTit">
-  <h2 id="dedicaTit">💌 Fai una dedica</h2>
-  <p class="dedicaCanzone" id="dedicaCanzone"></p>
-  <p>La dedica compare in onda a ogni passaggio della canzone, per 24 ore.</p>
-  <form id="dedicaForm" method="dialog">
-    <label>Da chi<input id="dedicaDa" type="text" maxlength="30" autocomplete="off" placeholder="Il tuo nome"></label>
-    <label>Per chi<input id="dedicaPer" type="text" maxlength="30" autocomplete="off" placeholder="Nome di chi la riceve"></label>
-    <label>Frase corta (facoltativa)<input id="dedicaFrase" type="text" maxlength="80" autocomplete="off" placeholder="Es. Sei la mejo!"></label>
-    <p id="dedicaStato" role="status"></p>
-    <div class="dedicaBottoni">
-      <button type="button" id="dedicaAnnulla">Annulla</button>
-      <button type="submit" id="dedicaInvia">Invia dedica</button>
-    </div>
-  </form>
 </dialog>
 
 <script>
@@ -1796,7 +1769,7 @@ function aggiornaAlbumDedica() {
   } catch (e) {}
 }
 function mostraDedicaOra() {
-  var box = document.getElementById('dedicaOra');
+  var box = document.getElementById('dedicaOra'); if(!box) return;
   if (!box) return;
   var d = dedicaMostrata();
   if (!d) { box.hidden = true; aggiornaAlbumDedica(); return; }
@@ -1928,7 +1901,8 @@ function eliminaDedica(key, btn) {
     dedicheAdminStato('Regole non ancora aggiornate: dedica non eliminata.');
   });
 }
-function avviaDediche() {
+function avviaDediche() { return; // dediche tolte 2026-12-17
+
   if (!db) { dedicheCollegate = false; return; }
   try {
     db.ref('dediche').orderByChild('ts').startAt(Date.now() - DEDICA_24H)
@@ -1977,8 +1951,8 @@ function chiudiDedica() {
   var dlg = document.getElementById('dedicaDialog');
   if (dlg.close) dlg.close(); else dlg.removeAttribute('open');
 }
-document.getElementById('dedicaAnnulla').addEventListener('click', chiudiDedica);
-document.getElementById('dedicaForm').addEventListener('submit', function (e) {
+var _da=document.getElementById('dedicaAnnulla'); if(_da) _da.addEventListener('click', chiudiDedica);
+var _df=document.getElementById('dedicaForm'); if(_df) _df.addEventListener('submit', function (e) {
   e.preventDefault();
   if (!dedicaBranoModulo) return;
   var statoEl = document.getElementById('dedicaStato');
@@ -2286,10 +2260,6 @@ function riempi() {
     bt.onclick = function () { ascoltaLibero(n); };
     var vb = document.createElement('button'); vb.type = 'button'; vb.className = 'vota'; vb.hidden = !db;
     vb.onclick = function () { vota(n); };
-    var dbt = document.createElement('button'); dbt.type = 'button'; dbt.className = 'dedica';
-    dbt.textContent = '💌 Dedica';
-    dbt.setAttribute('aria-label', 'Dedica ' + nomeCompleto(b));
-    dbt.onclick = function () { apriDedica(n); };
     var cbt = document.createElement('button'); cbt.type = 'button'; cbt.className = 'condividiCanzone';
     var etCondiv = document.createElement('span'); etCondiv.className = 'testoCondividi'; etCondiv.textContent = '↗ Condividi';
     cbt.appendChild(etCondiv);
