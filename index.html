@@ -429,7 +429,8 @@ else badgeInit();
   .l { display:inline-block; }
   .suona .l { animation:salta .95s ease-in-out infinite; animation-delay:calc(var(--i) * -.085s); }
   .suona .slogan { animation:dondola 2.2s ease-in-out infinite alternate; }
-  .suona .arcate { animation:scorri 4s linear infinite; }
+  .suona .arcate { animation:archiScorri 1.6s linear infinite; will-change:background-position; }
+  @keyframes archiScorri { from { background-position:0 top; } to { background-position:36px top; } }
   @keyframes salta { 0%,100% { transform:translateY(0) scale(1); } 45% { transform:translateY(-9px) scale(1.06); } }
   @keyframes dondola { from { transform:rotate(-2.5deg); } to { transform:rotate(1.2deg); } }
   @keyframes scorri { from { background-position:0 top; } to { background-position:36px top; } }
