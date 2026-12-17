@@ -23,8 +23,8 @@ var BADGE_DEF = [
   { id:'primo-voto', emoji:'👆', nome:'Prima macàda', come:'Vota la tua prima canzone', metrica:'voti', soglia:1 },
   { id:'voti-10', emoji:'⚖️', nome:'Giudice de QLV', come:'Vota 10 canzoni', metrica:'voti', soglia:10 },
   { id:'voti-50', emoji:'👑', nome:'Presidente de giuria', come:'Vota 50 canzoni', metrica:'voti', soglia:50 },
-  { id:'dedica-1', emoji:'💌', nome:'Cuore romantico', come:'Fai la tua prima dedica', metrica:'dediche', soglia:1 },
-  { id:'dediche-5', emoji:'🏹', nome:'Cupido veronese', come:'Fai 5 dediche', metrica:'dediche', soglia:5 },
+  { id:'dedica-1', emoji:'💬', nome:'Prima ciàcola', come:'Scrivi il tuo primo messaggio in radio', metrica:'dediche', soglia:1 },
+  { id:'dediche-5', emoji:'📣', nome:'Voce de Verona', come:'Scrivi 5 messaggi in radio', metrica:'dediche', soglia:5 },
   { id:'reazioni-25', emoji:'🔥', nome:'Da fogo!', come:'Manda 25 reazioni', metrica:'reazioni', soglia:25 },
   { id:'reazioni-100', emoji:'🌋', nome:'Vulcano de la Bassa', come:'Manda 100 reazioni', metrica:'reazioni', soglia:100 },
   { id:'streak-3', emoji:'💛', nome:'Veronese fedele', come:'Ascolta 3 giorni di fila', metrica:'bestStreak', soglia:3 },
@@ -1946,7 +1946,16 @@ function avviaMessaggi(){
     if(!nome||!testo){stato.textContent='Scrivi nome e messaggio.';return;}
     if(haTelefono(nome+' '+testo)){stato.textContent='Numeri di telefono non ammessi.';return;}
     if(typeof testoDedicaPulito==='function'&&(!testoDedicaPulito(nome)||!testoDedicaPulito(testo))){stato.textContent='Messaggio non ammesso.';return;}
-    db.ref('dediche').push({songId:'__messaggi__',da:nome,per:'tutti',frase:testo,ts:Date.now()}).then(function(){dlg.close();document.getElementById('msgTesto').value='';});
+    var ultimoMsg=0;try{ultimoMsg=+localStorage.getItem('qlvUltimoMessaggio')||0;}catch(e){}
+    if(Date.now()-ultimoMsg<5*60*1000){stato.textContent='Aspetta qualche minuto prima del prossimo messaggio.';return;}
+    db.ref('dediche').push({songId:'__messaggi__',da:nome,per:'tutti',frase:testo,ts:Date.now()}).then(function(){
+      try{localStorage.setItem('qlvUltimoMessaggio',String(Date.now()));}catch(e){}
+      var oggi=new Date().toDateString(),giornoPunti='';
+      try{giornoPunti=localStorage.getItem('qlvMessaggioPuntiGiorno')||'';}catch(e){}
+      badgeEvento('dedica');
+      if(giornoPunti!==oggi){puntiTerritorio(5);try{localStorage.setItem('qlvMessaggioPuntiGiorno',oggi);}catch(e){}}
+      dlg.close();document.getElementById('msgTesto').value='';
+    });
   };
 }
 function avviaDediche() { return; // dediche tolte 2026-12-17
