@@ -530,6 +530,12 @@ else badgeInit();
   .territorioAdminElimina:disabled { opacity:.5; cursor:default; }
   #territoriAdminVuoto { margin:0; color:var(--tenue); font-weight:700; }
 
+
+.marchioR{font-size:.55em;color:#ffd200;vertical-align:super;margin-left:2px}
+.fotoWrap{position:relative;display:inline-block;flex:none}
+@keyframes newEntryPulse{0%,100%{transform:rotate(12deg) scale(1)}50%{transform:rotate(12deg) scale(1.18)}}
+.newEntry{animation:newEntryPulse 1s ease-in-out infinite;position:absolute;top:-14px;right:-22px;width:74px;height:74px;background:#e01e28;color:#fff;font-weight:900;font-size:13px;line-height:1.05;display:flex;align-items:center;justify-content:center;text-align:center;clip-path:polygon(50% 0%,59% 12%,72% 4%,76% 17%,90% 14%,88% 28%,100% 33%,92% 44%,100% 55%,89% 61%,95% 74%,82% 76%,84% 90%,71% 85%,66% 98%,55% 88%,44% 100%,38% 87%,25% 94%,24% 80%,10% 84%,13% 70%,0% 63%,9% 53%,0% 41%,12% 35%,7% 21%,21% 22%,22% 8%,34% 15%,42% 3%);transform:rotate(12deg);z-index:3;pointer-events:none;padding:12px;box-sizing:border-box}
+.newEntryOnda{display:inline-flex;position:relative;top:auto;right:auto;width:64px;height:64px;font-size:11px;vertical-align:middle;margin-left:10px}
 </style>
 </head>
 <body>
@@ -2243,6 +2249,10 @@ function ascoltaLibero(n) {
   msg('Ascolto libero', brani[n].titolo, autoreDi(brani[n]));
   aggiornaRighe();
 }
+
+function eNuova(b){ if(!b||!b.nuovoDal) return false; var t=Date.parse(b.nuovoDal); return !isNaN(t) && (Date.now()-t)>=0 && (Date.now()-t)<48*3600*1000; }
+function mettiTitolo(el,titolo){ el.textContent=''; var t=String(titolo||''); var i=t.lastIndexOf('®'); if(i>-1 && i>=t.length-2){ el.appendChild(document.createTextNode(t.slice(0,i).trim())); var sup=document.createElement('span'); sup.className='marchioR'; sup.textContent='®'; el.appendChild(sup); } else el.textContent=t; }
+function badgeNewEntry(cls){ var b=document.createElement('span'); b.className='newEntry'+(cls?' '+cls:''); b.textContent='NEW ENTRY'; return b; }
 function riempi() {
   var ul = document.getElementById('elenco');
   ul.innerHTML = ''; righe = [];
@@ -2251,7 +2261,7 @@ function riempi() {
     var pos = document.createElement('span'); pos.className = 'pos';
     var num = document.createElement('span'); num.className = 'num'; num.textContent = n + 1; pos.appendChild(num);
     var corpo = document.createElement('div'); corpo.className = 'corpo';
-    var nome = document.createElement('span'); nome.className = 'nome'; nome.textContent = b.titolo;
+    var nome = document.createElement('span'); nome.className = 'nome'; mettiTitolo(nome, b.titolo);
     var au = autoreDi(b), autore = null;
     if (au) { autore = document.createElement('span'); autore.className = 'autore'; autore.textContent = au; }
     var az = document.createElement('div'); az.className = 'azioni';
@@ -2293,7 +2303,7 @@ function riempi() {
     corpo.appendChild(nome); if (autore) corpo.appendChild(autore);
     li.appendChild(pos);
     var fotoPos = FOTO_POSIZIONI[au];
-    if (fotoPos) { var foto = document.createElement('span'); foto.className = 'fotoAutore'; foto.setAttribute('role','img'); foto.setAttribute('aria-label','Foto di ' + au); foto.style.backgroundPosition = (fotoPos[0] * 100 / 5) + '% ' + (fotoPos[1] * 100 / 5) + '%'; li.appendChild(foto); }
+    if (fotoPos) { var foto = document.createElement('span'); foto.className = 'fotoAutore'; foto.setAttribute('role','img'); foto.setAttribute('aria-label','Foto di ' + au); foto.style.backgroundPosition = (fotoPos[0] * 100 / 5) + '% ' + (fotoPos[1] * 100 / 5) + '%'; if (eNuova(b)) { var wrap=document.createElement('span'); wrap.className='fotoWrap'; wrap.appendChild(foto); wrap.appendChild(badgeNewEntry()); li.appendChild(wrap); } else li.appendChild(foto); }
     li.appendChild(corpo); li.appendChild(az);
     ul.appendChild(li);
     righe.push({ li: li, pos: num, conta: conta, contaTesto: contaTesto, togliBtn: togliBtn, aggiungiBtn: aggiungiBtn, bt: bt, vb: vb, dbt: dbt, cbt: cbt, badgeCondiv: badgeCondiv, nome: nome, autore: autore });
@@ -2309,7 +2319,7 @@ function riempi() {
 
 function msg(s, t, autore) {
   document.body.classList.toggle('canzone-suona', s === 'In onda ora' || s === 'Ascolto libero');
-  stato.textContent = s; titolo.textContent = t || '';
+  stato.textContent = s; mettiTitolo(titolo, t || ''); if ((s==='In onda ora'||s==='Ascolto libero') && typeof brani!=='undefined') { var cb=null; for (var ci=0;ci<brani.length;ci++) if (brani[ci].titolo===t) { cb=brani[ci]; break; } if (cb && eNuova(cb)) titolo.appendChild(badgeNewEntry('newEntryOnda')); }
   if (autoreEl) autoreEl.textContent = autore || '';
   var pr = document.getElementById('prossima'); if (pr) pr.textContent = '';
   if (s === 'In onda ora' || s === 'Ascolto libero') { if (reazioneSongId) { attivaReazioni(true); impostaDedicaCorrente(reazioneSongId, true); } impostaMedia(t, autore, false); }
