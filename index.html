@@ -303,6 +303,16 @@ else badgeInit();
   #elenco button { min-height:42px; padding:8px 2px; border:2px solid var(--giallo); border-radius:999px; background:transparent; color:var(--giallo); font-family:var(--testo); font-weight:800; font-size:.8rem; white-space:nowrap; cursor:pointer; }
   #elenco button.ascolta { border-color:#fff; color:#fff; }
   #elenco button.vota { background:rgba(255,209,0,.12); }
+  #elenco button.karaokeBtn { grid-column:1 / -1; background:#c81428; border-color:#ff5566; color:#fff; font-size:.95rem; }
+  #karaokeOverlay { position:fixed; inset:0; z-index:950; background:#04163d; display:none; flex-direction:column; }
+  #karaokeOverlay.aperto { display:flex; }
+  #karaokeTesta { display:flex; align-items:center; gap:12px; padding:14px; background:#07225c; border-bottom:3px solid var(--giallo); }
+  #karaokeChiudi { min-height:46px; padding:8px 18px; border:2px solid #fff; border-radius:999px; background:transparent; color:#fff; font-family:var(--testo); font-weight:800; font-size:1rem; cursor:pointer; }
+  #karaokeTitolo { color:#fff; font-weight:900; font-size:1.25rem; line-height:1.25; }
+  #karaokeTesto { flex:1; overflow-y:auto; padding:38vh 18px; text-align:center; }
+  .karaokeRiga { color:rgba(255,255,255,.55); font-size:1.35rem; font-weight:700; line-height:1.45; margin:14px auto; max-width:640px; transition:color .25s,font-size .25s; }
+  .karaokeRiga.attiva { color:var(--giallo); font-size:1.9rem; font-weight:900; text-shadow:0 2px 14px rgba(255,209,0,.45); }
+
   #elenco button.fatto { background:var(--giallo); color:var(--notte); }
   #elenco button:focus-visible { outline:3px solid var(--chiaro); outline-offset:3px; }
   #elenco li.attiva .nome { color:var(--giallo); }
@@ -2285,6 +2295,56 @@ function ascoltaLibero(n) {
 function eNuova(b){ if(!b||!b.nuovoDal) return false; var t=Date.parse(b.nuovoDal); return !isNaN(t) && (Date.now()-t)>=0 && (Date.now()-t)<48*3600*1000; }
 function mettiTitolo(el,titolo){ el.textContent=''; var t=String(titolo||''); var i=t.lastIndexOf('®'); if(i>-1 && i>=t.length-2){ el.appendChild(document.createTextNode(t.slice(0,i).trim())); var sup=document.createElement('span'); sup.className='marchioR'; sup.textContent='®'; el.appendChild(sup); } else el.textContent=t; }
 function badgeNewEntry(cls){ var b=document.createElement('span'); b.className='newEntry'+(cls?' '+cls:''); b.textContent='NEW ENTRY'; return b; }
+
+var TESTI_KARAOKE = {
+  'ronaldodeipoveri.mp3': "OVER 40 – EL FENOMENO DEL CALCETTO\n\nA tuti i over quaranta de Verona!\nEl campión l'è rivà!\nQuarant'anni è passà...\nMa el se sente Ronaldo!\n\nEl riva al calcetto co' la borsa in man,\nmaglieta streta, se sente un fenomeno mondial.\n«Stasera ve massacro, son ancora un campion!»\nDopo cinque minuti El serca El giàsso nel borsón!\n\nEl fa la rabona, el prova el sombrero,\nel pensa de esser Ronaldo, ma el ga el fisico de na biro.\nEl tira na bomba, la bala va in tribuna,\nel resta par téra e el bestemmia la fortuna!\n\n«Son forte, son veloce, son un gran campion!»\n«Te sì un vecio imbalsamà, co' le gambe de carton!»\n\nEl parte da campion!\nEl torna da coión!\nMe sento Ronaldo!\nTe sì un baùcco, tesoro mio!\nGo fato un gran gol!\nTe sì cascà de cul!\nStasera te fasso vedér!\nCo' quei zenóci? Te pol gnanca star in piè!\n\nOH OH OH! RONALDO DEL CALCETTO!\nOH OH OH! EL FENOMENO PERFETTO!\nEl parte da campione e el torna da coión!\nCol ghiasso sui zenóci e la morosa che se quérze I oci!\n\n«Amore, go segnà, go fatto un partión!»\n«Te gh'è ciapà do scarpé e un'infiamazión!»\n«Go driblà tre avversari, go fatto un gran casin!»\n«Té driblà El balón e te sì cascà de cul, codeghìn!»\n«Dai bela, vien qua, famme un po' de cócole!»\n«Va a farte far i massagi, che te sì pien de crepe!»\n\nTe volevi far el bomber, el figo latino,\nma te dormi sul divano col giàsso sul comodino!\n\nEl parte da campion!\nEl torna da coión!\nMe sento Ronaldo!\nTe sì un baùcco, tesoro mio!\nGo fato un gran gol!\nTe sì cascà de cul!\nStasera te fasso veder!\nCo' quei zenóci? Te pol gnanca star in piè!\n\nOH OH OH! RONALDO DEL CALCETTO!\nOH OH OH! EL FENOMENO PERFETTO!\nEl parte da campione e el torna da coión!\nCol giasso sui zenóci e la morosa che ghe dà del mona!\n\nTe gh'è quarant'anni, te dovaréssi capir!\nMa mi son ancora giovane, te lo voio dir!\nTe manca un zenócio, te manca un neurón!\nMa almeno a calcetto son un gran campion!\nSì, un coión campión de dolori!\n\nEL PARTE DA CAMPION!\nEL TORNA DA COIÓN!\nEL PARTE DA CAMPION!\nEL TORNA DA COIÓN!\n\nBAÙCCO! BAÙCCO!\nRONALDO DEL CALCETTO!\nBAÙCCO! BAÙCCO!\nA CASA SÓPPO E SENSA UN ZENÓCIO!\n",
+  'Setetasetemelbase.mp3': "Oh amore...\nTe posso dir na roba?\nMa prima... tasi un fià!\n\nLa me parla de matina,\nla me parla anca de sera,\nla me conta de la zia,\nde la spesa e de la suocera.\n\nLa me parla sul divano,\nla me parla anca in leto,\nmi ghe digo pian pian:\n«Amore, dame un po' de fià, te prego!»\n\nTe gh'è sempre da lamentarte,\nno te scolti quel che digo,\nmi te spiego come amarme,\ne te dormi come un ghiro!\n\nDame un baso, dame un baso,\nma no farme un altro discorso!\n\nSe te tàse te mel bàse!\nSenó no tel fào gnan vedar!\nSe te parli no tel base,\nno gh'è verso de combinar!\n\nSe te tàse te mel bàse!\nVien più vissina, no star là!\nChe co' tuta 'sta ciacolar,\nme se smorsa el fogolàr!\n\nTàse... tàse...\nBàse... bàse...\nTàsi un fià...\nChe dopo se vedrà...\n\nLa me parla anca de note,\nmentre provo a far l'amor,\n«Te ricordi quela volta?»\nE me passa anca el calor!\n\nMi ghe provo co' un baséto,\nma la parte col discorséto,\n«Prima ascolta, dopo vedemo!»\nE mi intanto me dispero!\n\nTe si sempre el solito!\nMa dame un baso, tesoro!\nTe gh'è sempre in testa quelo!\nEh, ma almanco tàso!\n\nSe te tàse te mel bàse!\nSenó no tel fào gnan vedar!\nSe te tàse te mel bàse!\nChe stanote voio festegiar!\n\nTàse... bàse...\nUn baso e dopo...\nMeti la testa a posto!\n"
+};
+var karaokeTimer = null, karaokeRigaAttiva = -1, karaokeInizio = 0, karaokeFile = '';
+function chiudiKaraoke() {
+  var ov = document.getElementById('karaokeOverlay');
+  if (ov) ov.classList.remove('aperto');
+  if (karaokeTimer) { clearInterval(karaokeTimer); karaokeTimer = null; }
+}
+function apriKaraoke(n) {
+  var b = brani[n]; if (!b || !TESTI_KARAOKE[b.file]) return;
+  if (libero !== n) ascoltaLibero(n); else if (a.paused) a.play().catch(function(){});
+  var ov = document.getElementById('karaokeOverlay');
+  if (!ov) {
+    ov = document.createElement('div'); ov.id = 'karaokeOverlay'; ov.setAttribute('aria-label','Karaoke');
+    ov.innerHTML = '<div id="karaokeTesta"><button type="button" id="karaokeChiudi">\u2190 Torna alla radio</button><div id="karaokeTitolo"></div></div><div id="karaokeTesto"></div>';
+    document.body.appendChild(ov);
+    document.getElementById('karaokeChiudi').onclick = function () {
+      if (location.hash === '#karaoke') history.back(); else chiudiKaraoke();
+    };
+    window.addEventListener('popstate', function () {
+      if (ov.classList.contains('aperto') && location.hash !== '#karaoke') chiudiKaraoke();
+    });
+  }
+  document.getElementById('karaokeTitolo').textContent = '\uD83C\uDFA4 ' + b.titolo;
+  var box = document.getElementById('karaokeTesto'); box.innerHTML = '';
+  var righe = TESTI_KARAOKE[b.file].split('\n').map(function(s){return s.trim();}).filter(function(s){return s.length;});
+  righe.forEach(function (r) { var p=document.createElement('p'); p.className='karaokeRiga'; p.textContent=r; box.appendChild(p); });
+  ov.classList.add('aperto');
+  if (location.hash !== '#karaoke') history.pushState(null,'','#karaoke');
+  karaokeFile = b.file; karaokeInizio = Date.now(); karaokeRigaAttiva = -1;
+  if (karaokeTimer) clearInterval(karaokeTimer);
+  function aggiornaKaraoke() {
+    var prog;
+    if (a && a.duration && isFinite(a.duration) && a.src.indexOf(karaokeFile) > -1) prog = a.currentTime / a.duration;
+    else prog = (Date.now() - karaokeInizio) / 180000;
+    if (prog < 0) prog = 0; if (prog > 0.999) prog = 0.999;
+    var idx = Math.floor(prog * righe.length);
+    if (idx === karaokeRigaAttiva) return;
+    karaokeRigaAttiva = idx;
+    var els = box.children;
+    for (var i=0;i<els.length;i++) els[i].classList.toggle('attiva', i===idx);
+    if (els[idx]) els[idx].scrollIntoView({block:'center', behavior:'smooth'});
+  }
+  aggiornaKaraoke();
+  karaokeTimer = setInterval(aggiornaKaraoke, 300);
+}
+
 function riempi() {
   var ul = document.getElementById('elenco');
   ul.innerHTML = ''; righe = [];
@@ -2328,6 +2388,7 @@ function riempi() {
     cbt.setAttribute('aria-label', 'Condividi ' + nomeCompleto(b));
     cbt.onclick = function () { condividiCanzone(n, cbt); };
     az.appendChild(conta); az.appendChild(bt); az.appendChild(vb); az.appendChild(cbt);
+    if (TESTI_KARAOKE[b.file]) { var kb=document.createElement('button'); kb.type='button'; kb.className='karaokeBtn'; kb.textContent='🎤 Karaoke'; kb.setAttribute('aria-label','Karaoke ' + nomeCompleto(b)); (function(nn){ kb.onclick=function(){ apriKaraoke(nn); }; })(n); az.appendChild(kb); }
     corpo.appendChild(nome); if (autore) corpo.appendChild(autore);
     li.appendChild(pos);
     var fotoPos = FOTO_POSIZIONI[au];
