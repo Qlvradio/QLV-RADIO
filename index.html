@@ -2709,8 +2709,8 @@ function entra(){
   mioRef.onDisconnect().remove();
 }
 function esci(){if(mioRef){mioRef.remove();mioRef=null;}}
-var play=document.getElementById('play');
-if(play)play.addEventListener('click',function(){setTimeout(function(){if(typeof attivo!=='undefined'&&attivo)entra();else esci();},300);});
+var audio=document.getElementById('a');
+if(audio){audio.addEventListener('play',entra);audio.addEventListener('pause',esci);audio.addEventListener('ended',esci);}
 if(localStorage.getItem('qlvAdmin')==='1'&&location.search.indexOf('admin')>-1){
   var box=document.createElement('div');
   box.style.cssText='position:fixed;top:52px;right:10px;z-index:900;background:#c81428;color:#fff;border:2px solid #ffd200;border-radius:999px;padding:6px 14px;font-weight:800;font-size:.9rem';
