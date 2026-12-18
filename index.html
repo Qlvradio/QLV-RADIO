@@ -2203,7 +2203,7 @@ function ordina() {
 }
 function seguiVoti() {
   // Riserva: se Firebase tarda, leggi i voti diretti
-  fetch('https://qlv-radio-default-rtdb.firebaseio.com/voti.json').then(function(r){return r.json();}).then(function(v){if(v){voti=v;ordina();}}).catch(function(){});
+  fetch('https://qlv-radio-default-rtdb.firebaseio.com/voti.json?x='+Date.now()).then(function(r){return r.json();}).then(function(v){if(v){voti=v;ordina();}}).catch(function(){});
   if (!db || seguendo) return;
   seguendo = true;
   try {
@@ -2667,6 +2667,7 @@ function ascolta(){
   document.getElementById('chatBtn').addEventListener('click',function(){n=0;});
 }
 ascolta();
+if(typeof seguiVoti==='function')seguiVoti();
 document.getElementById('chatBtn').addEventListener('click',function(){
   localStorage.setItem('qlvChatVisto',String(Date.now()));aggiorna(0);
 });
