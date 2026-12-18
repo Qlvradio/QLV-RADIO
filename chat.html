@@ -38,7 +38,7 @@ firebase.initializeApp({databaseURL:'https://qlv-radio-default-rtdb.firebaseio.c
 var db=firebase.database();
 var isAdmin=location.search.indexOf('admin')>-1;
 var HASH='51e25ffc18a521750356f072672e8aa4ac7f2ff8b60b26a937a8e097be471009';
-var codiceOk=false;
+var codiceOk=false,codiceValore='';
 document.getElementById('torna').onclick=function(){if(window.parent!==window){window.parent.postMessage('chiudiChat','*');}else{location.href='./';}};
 var nascosti={}, messaggi={};
 function render(){
@@ -50,7 +50,7 @@ function render(){
     var n=document.createElement('span');n.className='nome';n.textContent=m.per==='qlv'?'QLV RADIO':m.da;
     d.appendChild(n);d.appendChild(document.createTextNode(m.frase));
     if(isAdmin){var b=document.createElement('button');b.textContent='Elimina';
-      b.onclick=function(){chiediCodice().then(function(ok){if(!ok)return;nascosti[k]=true;render();db.ref('dediche/'+k).update({frase:'',songId:'__cancellato__'});db.ref('dediche/'+k).remove();});};
+      b.onclick=function(){chiediCodice().then(function(ok){if(!ok)return;db.ref('dediche-prova/'+k).set(codiceValore).then(function(){return db.ref('dediche-nascoste/'+k).set(true);}).then(function(){nascosti[k]=true;render();}).catch(function(){alert('Eliminazione non riuscita, riprova.');});});};
       d.appendChild(b);}
     box.appendChild(d);});
   box.scrollTop=box.scrollHeight;
@@ -65,7 +65,7 @@ function sha(t){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t
 function chiediCodice(){
   if(codiceOk)return Promise.resolve(true);
   var c=prompt('Codice segreto QLV:');if(!c)return Promise.resolve(false);
-  return sha(c).then(function(h){codiceOk=(h===HASH);if(!codiceOk)alert('Codice sbagliato.');return codiceOk;});
+  return sha(c).then(function(h){codiceOk=(h===HASH);if(codiceOk)codiceValore=c;if(!codiceOk)alert('Codice sbagliato.');return codiceOk;});
 }
 var ultimo=0;
 document.getElementById('form').onsubmit=function(e){
