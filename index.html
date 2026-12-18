@@ -2193,7 +2193,7 @@ function ordina() {
     r.pos.textContent = pos + 1;
     posizioniClassifica[n] = pos + 1;
     if (r.contaTesto) r.contaTesto.textContent = isAdmin ? (c === 1 ? '1 voto' : c + ' voti') : '';
-    r.conta.style.display = isAdmin ? '' : 'none';
+    r.conta.hidden=false; r.conta.style.display = isAdmin ? '' : 'none';
     if (r.togliBtn) r.togliBtn.disabled = c <= 0;
     r.li.classList.toggle('top1', pos === 0 && c > 0);
     r.li.classList.toggle('top2', pos === 1 && c > 0);
@@ -2675,7 +2675,7 @@ document.getElementById('chatBtn').addEventListener('click',function(){
 (function(){
 var b=document.createElement('button');
 b.textContent='🔐 Admin';
-b.style.cssText='display:block;margin:8px auto 2px;background:#061a4a;color:#ffd200;border:2px solid #ffd200;border-radius:999px;padding:10px 22px;font-weight:800;font-size:1rem;cursor:pointer';
+b.style.cssText='position:fixed;top:10px;right:10px;z-index:900;background:#061a4a;color:#ffd200;border:2px solid #ffd200;border-radius:999px;padding:6px 12px;font-weight:800;font-size:.85rem;cursor:pointer';
 b.onclick=function(){
   if(localStorage.getItem('qlvAdmin')==='1'){location.href=location.pathname+'?admin';return;}
   var c=prompt('Codice segreto QLV:');if(!c)return;
@@ -2686,7 +2686,7 @@ b.onclick=function(){
     }else alert('Codice sbagliato.');
   });
 };
-var cb=document.getElementById('chatBtn');cb.parentNode.insertBefore(b,cb.nextSibling);
+document.body.appendChild(b);
 
 var tocchi=0;
 document.querySelector('h1').addEventListener('click',function(){
