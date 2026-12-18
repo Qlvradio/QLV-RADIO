@@ -2202,6 +2202,8 @@ function ordina() {
   if (typeof aggiornaCerchioPosizione === 'function') aggiornaCerchioPosizione();
 }
 function seguiVoti() {
+  // Riserva: se Firebase tarda, leggi i voti diretti
+  fetch('https://qlv-radio-default-rtdb.firebaseio.com/voti.json').then(function(r){return r.json();}).then(function(v){if(v){voti=v;ordina();}}).catch(function(){});
   if (!db || seguendo) return;
   seguendo = true;
   try {
