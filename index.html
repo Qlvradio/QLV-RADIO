@@ -2722,5 +2722,30 @@ if(localStorage.getItem('qlvAdmin')==='1'&&location.search.indexOf('admin')>-1){
 }
 })();
 </script>
+
+<script>
+(function(){
+var avviso=document.createElement('button');
+avviso.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:1000;background:#c81428;color:#fff;border:3px solid #ffd200;border-radius:999px;padding:12px 22px;font-weight:900;font-size:1.05rem;cursor:pointer;display:none;animation:chatBadgePulsa 1s ease-in-out infinite;box-shadow:0 6px 24px rgba(0,0,0,.45)';
+avviso.textContent='💬 Nuovo messaggio in chat!';
+document.body.appendChild(avviso);
+avviso.onclick=function(){avviso.style.display='none';document.getElementById('chatBtn').click();};
+var primo=true,ultimoTs=Date.now(),timer=null;
+function segui(){
+  if(typeof db==='undefined'||!db){setTimeout(segui,1200);return;}
+  db.ref('dediche').on('value',function(snap){
+    var v=snap.val()||{},max=0;
+    Object.keys(v).forEach(function(k){var m=v[k];if(m&&m.songId==='__chat__'&&m.ts>max)max=m.ts;});
+    if(primo){primo=false;ultimoTs=Math.max(ultimoTs,max);return;}
+    if(max>ultimoTs){
+      ultimoTs=max;
+      avviso.style.display='block';
+      clearTimeout(timer);timer=setTimeout(function(){avviso.style.display='none';},10000);
+    }
+  });
+}
+segui();
+})();
+</script>
 </body>
 </html>
