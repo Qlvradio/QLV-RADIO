@@ -2676,7 +2676,7 @@ document.getElementById('chatBtn').addEventListener('click',function(){
 (function(){
 var b=document.createElement('button');
 b.textContent='🔐 Admin';
-b.style.cssText='position:fixed;right:12px;bottom:12px;z-index:800;background:#061a4a;color:#ffd200;border:2px solid #ffd200;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer;opacity:.85';
+b.style.cssText='display:block;margin:8px auto 2px;background:#061a4a;color:#ffd200;border:2px solid #ffd200;border-radius:999px;padding:10px 22px;font-weight:800;font-size:1rem;cursor:pointer';
 b.onclick=function(){
   if(localStorage.getItem('qlvAdmin')==='1'){location.href=location.pathname+'?admin';return;}
   var c=prompt('Codice segreto QLV:');if(!c)return;
@@ -2687,7 +2687,7 @@ b.onclick=function(){
     }else alert('Codice sbagliato.');
   });
 };
-document.body.appendChild(b);
+var cb=document.getElementById('chatBtn');cb.parentNode.insertBefore(b,cb.nextSibling);
 })();
 </script>
 </body>
