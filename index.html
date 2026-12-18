@@ -2688,7 +2688,7 @@ b.onclick=function(){
     }else alert('Codice sbagliato.');
   });
 };
-document.body.appendChild(b);
+if(location.search.indexOf('admin')>-1)document.body.appendChild(b);
 
 var tocchi=0;
 document.querySelector('h1').addEventListener('click',function(){
