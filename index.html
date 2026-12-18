@@ -2235,33 +2235,25 @@ function vota(n) {
 }
 // Solo admin (?admin) e col codice segreto: aggiunge 1 voto a ogni clic, senza limite e senza conferma.
 // Nessun super-voto/suono/badge: è una correzione admin, non un voto pubblico.
-function aggiungiVotoAdmin(n, btn) {
-  if (!isAdmin || !db) return;
-  var id = idDi(brani[n]);
-  if (btn) btn.disabled = true; // anti doppio-clic: riabilitato a transazione finita + breve pausa
-  codiceAdmin().then(function (codice) {
-    if (!codice) { if (btn) btn.disabled = false; return; }
-    db.ref('voti/' + id).transaction(function (v) { return (v || 0) + 1; },
-      function () { setTimeout(function () { if (btn) btn.disabled = false; }, 300); });
-    // nessun inviaSuperVoto/badgeEvento: la classifica si riordina col listener voti esistente
-  }).catch(function () { if (btn) btn.disabled = false; });
-}
-// Solo admin (?admin) e col codice segreto: toglie 1 voto alla volta, mai sotto 0.
-function togliVotoAdmin(n, btn) {
-  if (!isAdmin || !db) return;
-  var b = brani[n], id = idDi(b), c = voti[id] || 0;
-  if (c <= 0) { window.alert(b.titolo + ' ha già 0 voti: niente da togliere.'); return; }
+function votoAdminDiretto(n, delta, btn) {
+  if (!isAdmin) return;
+  var b = brani[n], id = idDi(b);
+  if (delta < 0 && (voti[id] || 0) <= 0) { window.alert(b.titolo + ' ha già 0 voti: niente da togliere.'); return; }
+  if (delta < 0 && !window.confirm('Togliere 1 voto a ' + b.titolo + '? Ora: ' + (voti[id] || 0))) return;
   if (btn) btn.disabled = true;
-  codiceAdmin().then(function (codice) {
-    if (!codice) { if (btn) btn.disabled = false; return; }
-    var ora = voti[id] || 0;
-    if (ora <= 0) { if (btn) btn.disabled = false; window.alert(b.titolo + ' ha già 0 voti: niente da togliere.'); return; }
-    if (!window.confirm('Togliere 1 voto a ' + b.titolo + '? Ora: ' + ora)) { if (btn) btn.disabled = false; return; }
-    db.ref('voti/' + id).transaction(function (v) { return Math.max(0, (v || 0) - 1); },
-      function () { if (btn) btn.disabled = false; });
-    // nessun super-voto/suono: la classifica si riordina col listener voti esistente
-  }).catch(function () { if (btn) btn.disabled = false; });
+  var url = 'https://qlv-radio-default-rtdb.firebaseio.com/voti/' + encodeURIComponent(id) + '.json';
+  fetch(url + '?x=' + Date.now()).then(function (r) { return r.json(); }).then(function (cur) {
+    var nuovo = Math.max(0, (cur || 0) + delta);
+    return fetch(url, { method: 'PUT', body: JSON.stringify(nuovo) }).then(function (r) {
+      if (!r.ok) throw new Error('put');
+      voti[id] = nuovo; ordina();
+    });
+  }).catch(function () {
+    window.alert('Voto non cambiato: controlla la connessione e riprova.');
+  }).then(function () { if (btn) btn.disabled = false; });
 }
+function aggiungiVotoAdmin(n, btn) { votoAdminDiretto(n, 1, btn); }
+function togliVotoAdmin(n, btn) { votoAdminDiretto(n, -1, btn); }
 function fermaLibero() {
   if (libero > -1) { a.pause(); libero = -1; attivaReazioni(false); aggiornaRighe(); }
 }
@@ -2749,7 +2741,7 @@ b.onclick=function(){
   crypto.subtle.digest('SHA-256',new TextEncoder().encode(c)).then(function(buf){
     var h=Array.from(new Uint8Array(buf)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');
     if(h==='51e25ffc18a521750356f072672e8aa4ac7f2ff8b60b26a937a8e097be471009'){
-      localStorage.setItem('qlvAdmin','1');location.href=location.pathname+'?admin';
+      localStorage.setItem('qlvAdmin','1');localStorage.setItem('qlvAdminCodice',c);location.href=location.pathname+'?admin';
     }else alert('Codice sbagliato.');
   });
 };
