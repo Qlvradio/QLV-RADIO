@@ -2655,16 +2655,15 @@ window.addEventListener('popstate',function(){if(ov.style.display==='block')chiu
 <script>
 (function(){
 var badge=document.getElementById('chatBadge');
-function visto(){return parseInt(localStorage.getItem('qlvChatVisto')||'0',10);}
+function visto(){var v=localStorage.getItem('qlvChatVisto');return v?parseInt(v,10):Date.now()-24*3600*1000;}
 function aggiorna(n){if(n>0){badge.hidden=false;badge.style.display='inline-block';badge.textContent=n>99?'99+':n;}else{badge.hidden=true;badge.style.display='none';}}
 function ascolta(){
-  if(typeof db==='undefined'||!db){setTimeout(ascolta,1500);return;}
-  var n=0;
-  db.ref('dediche').orderByChild('ts').startAt(Date.now()-7*24*3600*1000).on('child_added',function(snap){
-    var m=snap.val();
-    if(m&&m.songId==='__chat__'&&m.ts>visto()){n++;aggiorna(n);}
+  if(typeof db==='undefined'||!db){setTimeout(ascolta,1200);return;}
+  db.ref('dediche').on('value',function(snap){
+    var v=snap.val()||{},n=0,ultimo=visto();
+    Object.keys(v).forEach(function(k){var m=v[k];if(m&&m.songId==='__chat__'&&m.ts>ultimo)n++;});
+    aggiorna(n);
   });
-  document.getElementById('chatBtn').addEventListener('click',function(){n=0;});
 }
 ascolta();
 if(typeof seguiVoti==='function')seguiVoti();
