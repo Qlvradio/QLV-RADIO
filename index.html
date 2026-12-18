@@ -671,7 +671,7 @@ var db = null, mio = null;
 
 var righe = [], libero = -1, voti = {}, mieVoti = {}, seguendo = false;
 var condivisioni = {}, seguendoCondivisioni = false; // conteggio condivisioni: numero mostrato solo admin
-var isAdmin = location.search.indexOf('admin') > -1 || localStorage.getItem('qlvAdmin')==='1'; // conteggio voti visibile solo a Grande Capo con ?admin
+var isAdmin = localStorage.getItem('qlvAdmin')==='1'; // conteggio voti visibile solo a Grande Capo con ?admin
 try { mieVoti = JSON.parse(localStorage.getItem('qlvVoti') || '{}') || {}; } catch (e) { mieVoti = {}; }
 
 function idDi(b) { return b.file.replace(/\.[^.\/]*$/, '').toLowerCase().replace(/[^a-z0-9_-]/g, '_'); }
@@ -2687,7 +2687,7 @@ b.onclick=function(){
   });
 };
 var cb=document.getElementById('chatBtn');cb.parentNode.insertBefore(b,cb.nextSibling);
-if(localStorage.getItem('qlvAdmin')!=='1')b.style.display='none';
+
 var tocchi=0;
 document.querySelector('h1').addEventListener('click',function(){
   tocchi++;if(tocchi>=5){tocchi=0;b.style.display='block';b.click();}
