@@ -2750,5 +2750,37 @@ segui();
 document.getElementById('chatBtn').addEventListener('click',function(){avviso.style.display='none';});
 })();
 </script>
+
+<script>
+(function(){
+var badge=document.getElementById('chatBadge');
+var avviso=document.createElement('button');
+avviso.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:1001;background:#c81428;color:#fff;border:3px solid #ffd200;border-radius:999px;padding:12px 22px;font-weight:900;font-size:1.05rem;cursor:pointer;display:none;animation:chatBadgePulsa 1s ease-in-out infinite;box-shadow:0 6px 24px rgba(0,0,0,.45)';
+avviso.textContent='💬 Nuovo messaggio in chat!';
+document.body.appendChild(avviso);
+avviso.onclick=function(){avviso.style.display='none';document.getElementById('chatBtn').click();};
+document.getElementById('chatBtn').addEventListener('click',function(){
+  localStorage.setItem('qlvChatVisto',String(Date.now()));
+  if(badge){badge.hidden=true;badge.style.display='none';}
+  avviso.style.display='none';
+});
+var primo=true,ultimoTs=Date.now(),timer=null;
+function visto(){var v=localStorage.getItem('qlvChatVisto');return v?parseInt(v,10):Date.now()-24*3600*1000;}
+function poll(){
+  Promise.all([
+    fetch('https://qlv-radio-default-rtdb.firebaseio.com/dediche.json?x='+Date.now()).then(function(r){return r.json();}),
+    fetch('https://qlv-radio-default-rtdb.firebaseio.com/dediche-nascoste.json?x='+Date.now()).then(function(r){return r.json();}).catch(function(){return {};})
+  ]).then(function(res){
+    var v=res[0]||{},nasc=res[1]||{},n=0,max=0,ult=visto();
+    Object.keys(v).forEach(function(k){var m=v[k];
+      if(m&&m.songId==='__chat__'&&!nasc[k]){if(m.ts>ult)n++;if(m.ts>max)max=m.ts;}});
+    if(badge){if(n>0){badge.hidden=false;badge.style.display='inline-block';badge.textContent=n>99?'99+':n;}else{badge.hidden=true;badge.style.display='none';}}
+    if(primo){primo=false;ultimoTs=Math.max(ultimoTs,max);return;}
+    if(max>ultimoTs){ultimoTs=max;avviso.style.display='block';clearTimeout(timer);timer=setTimeout(function(){avviso.style.display='none';},10000);}
+  }).catch(function(){});
+}
+poll();setInterval(poll,5000);
+})();
+</script>
 </body>
 </html>
