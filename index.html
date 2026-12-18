@@ -672,7 +672,7 @@ var db = null, mio = null;
 
 var righe = [], libero = -1, voti = {}, mieVoti = {}, seguendo = false;
 var condivisioni = {}, seguendoCondivisioni = false; // conteggio condivisioni: numero mostrato solo admin
-var isAdmin = location.search.indexOf('admin') > -1; // conteggio voti visibile solo a Grande Capo con ?admin
+var isAdmin = location.search.indexOf('admin') > -1 || localStorage.getItem('qlvAdmin')==='1'; // conteggio voti visibile solo a Grande Capo con ?admin
 try { mieVoti = JSON.parse(localStorage.getItem('qlvVoti') || '{}') || {}; } catch (e) { mieVoti = {}; }
 
 function idDi(b) { return b.file.replace(/\.[^.\/]*$/, '').toLowerCase().replace(/[^a-z0-9_-]/g, '_'); }
@@ -2655,7 +2655,7 @@ window.addEventListener('popstate',function(){if(ov.style.display==='block')chiu
 (function(){
 var badge=document.getElementById('chatBadge');
 function visto(){return parseInt(localStorage.getItem('qlvChatVisto')||'0',10);}
-function aggiorna(n){if(n>0){badge.hidden=false;badge.textContent=n>99?'99+':n;}else badge.hidden=true;}
+function aggiorna(n){if(n>0){badge.hidden=false;badge.style.display='inline-block';badge.textContent=n>99?'99+':n;}else{badge.hidden=true;badge.style.display='none';}}
 function ascolta(){
   if(typeof db==='undefined'||!db){setTimeout(ascolta,1500);return;}
   db.ref('dediche').orderByChild('ts').startAt(Date.now()-7*24*3600*1000).on('value',function(snap){
@@ -2668,6 +2668,25 @@ ascolta();
 document.getElementById('chatBtn').addEventListener('click',function(){
   localStorage.setItem('qlvChatVisto',String(Date.now()));aggiorna(0);
 });
+})();
+</script>
+
+<script>
+(function(){
+var b=document.createElement('button');
+b.textContent='🔐 Admin';
+b.style.cssText='position:fixed;right:12px;bottom:12px;z-index:800;background:#061a4a;color:#ffd200;border:2px solid #ffd200;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer;opacity:.85';
+b.onclick=function(){
+  if(localStorage.getItem('qlvAdmin')==='1'){location.href=location.pathname+'?admin';return;}
+  var c=prompt('Codice segreto QLV:');if(!c)return;
+  crypto.subtle.digest('SHA-256',new TextEncoder().encode(c)).then(function(buf){
+    var h=Array.from(new Uint8Array(buf)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');
+    if(h==='51e25ffc18a521750356f072672e8aa4ac7f2ff8b60b26a937a8e097be471009'){
+      localStorage.setItem('qlvAdmin','1');location.href=location.pathname+'?admin';
+    }else alert('Codice sbagliato.');
+  });
+};
+document.body.appendChild(b);
 })();
 </script>
 </body>
