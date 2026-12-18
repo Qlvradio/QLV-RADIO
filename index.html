@@ -2514,7 +2514,7 @@ var vaiTerritoriBtn = document.getElementById('vaiTerritori');
 if (vaiTerritoriBtn && isAdmin) vaiTerritoriBtn.href = 'guera.html?admin';
 
 // ---------- Aggiungi alla schermata Home ----------
-var invito = null, chip = document.getElementById('home');
+var invito = null, chip = document.getElementById('home') || document.createElement('button');
 var guida = document.getElementById('guida'), corpo = document.getElementById('guidaCorpo');
 window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); invito = e; });
 window.addEventListener('appinstalled', function () { chip.hidden = true; });
