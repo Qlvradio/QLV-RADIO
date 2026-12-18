@@ -2297,7 +2297,7 @@ function riempi() {
     var au = autoreDi(b), autore = null;
     if (au) { autore = document.createElement('span'); autore.className = 'autore'; autore.textContent = au; }
     var az = document.createElement('div'); az.className = 'azioni';
-    var conta = document.createElement('span'); conta.className = 'conta'; conta.hidden = !db;
+    var conta = document.createElement('span'); conta.className = 'conta';
     var contaTesto = document.createElement('span'); contaTesto.className = 'contaTesto'; conta.appendChild(contaTesto);
     var togliBtn = null, aggiungiBtn = null;
     if (isAdmin) { // tasti -1/+1 voto solo per Grande Capo, protetti dal codice
@@ -2314,7 +2314,7 @@ function riempi() {
     }
     var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'ascolta';
     bt.onclick = function () { ascoltaLibero(n); };
-    var vb = document.createElement('button'); vb.type = 'button'; vb.className = 'vota'; vb.hidden = !db;
+    var vb = document.createElement('button'); vb.type = 'button'; vb.className = 'vota';
     vb.onclick = function () { vota(n); };
     var cbt = document.createElement('button'); cbt.type = 'button'; cbt.className = 'condividiCanzone';
     var etCondiv = document.createElement('span'); etCondiv.className = 'testoCondividi'; etCondiv.textContent = '↗ Condividi';
