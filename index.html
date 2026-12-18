@@ -551,7 +551,6 @@ else badgeInit();
 </style></head>
 <body>
 <header class="testata">
-  <button id="home" class="chip" type="button">+ Aggiungi alla Home</button>
   <h1 aria-label="QLV RADIO"><span aria-hidden="true"><span class="l" style="--i:0">Q</span><span class="l" style="--i:1">L</span><span class="l" style="--i:2">V</span> <span class="l" style="--i:3">R</span><span class="l" style="--i:4">A</span><span class="l" style="--i:5">D</span><span class="l" style="--i:6">I</span><span class="l" style="--i:7">O</span></span></h1>
   <p class="slogan">La radio dei Veronesi par i veneti</p>
 </header>
@@ -2688,6 +2687,11 @@ b.onclick=function(){
   });
 };
 var cb=document.getElementById('chatBtn');cb.parentNode.insertBefore(b,cb.nextSibling);
+if(localStorage.getItem('qlvAdmin')!=='1')b.style.display='none';
+var tocchi=0;
+document.querySelector('h1').addEventListener('click',function(){
+  tocchi++;if(tocchi>=5){tocchi=0;b.style.display='block';b.click();}
+});
 })();
 </script>
 </body>
