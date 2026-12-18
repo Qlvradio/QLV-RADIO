@@ -2704,12 +2704,12 @@ function dbOk(){return typeof db!=='undefined'&&db;}
 function entra(){
   if(!dbOk()){setTimeout(entra,1500);return;}
   if(mioRef)return;
-  mioRef=db.ref('presenze').push(true);
+  mioRef=db.ref('voti-live').push({songId:'__presenza__',ts:Date.now()});
   mioRef.onDisconnect().remove();
 }
 function esci(){if(mioRef){mioRef.remove();mioRef=null;}}
 var audio=document.getElementById('a');
-if(audio){audio.addEventListener('play',entra);audio.addEventListener('pause',esci);audio.addEventListener('ended',esci);}
+if(audio){audio.addEventListener('play',function(){entra();clearInterval(window.__presTimer);window.__presTimer=setInterval(function(){if(dbOk())db.ref('voti-live').push({songId:'__presenza__',ts:Date.now()});},20000);});audio.addEventListener('pause',esci);audio.addEventListener('ended',esci);}
 if(localStorage.getItem('qlvAdmin')==='1'&&location.search.indexOf('admin')>-1){
   var box=document.createElement('div');
   box.style.cssText='position:fixed;top:52px;right:10px;z-index:900;background:#c81428;color:#fff;border:2px solid #ffd200;border-radius:999px;padding:6px 14px;font-weight:800;font-size:.9rem';
@@ -2717,7 +2717,7 @@ if(localStorage.getItem('qlvAdmin')==='1'&&location.search.indexOf('admin')>-1){
   document.body.appendChild(box);
   (function segui(){
     if(!dbOk()){setTimeout(segui,1500);return;}
-    db.ref('presenze').on('value',function(s){box.textContent='🎧 In ascolto ora: '+s.numChildren();});
+    db.ref('voti-live').orderByChild('ts').startAt(Date.now()-45000).on('value',function(s){var v=s.val()||{},n=0;Object.keys(v).forEach(function(k){if(v[k]&&v[k].songId==='__presenza__'&&v[k].ts>Date.now()-45000)n++;});box.textContent='🎧 In ascolto ora: '+n;});
   })();
 }
 })();
