@@ -562,10 +562,7 @@ else badgeInit();
     <div id="stato" role="status">Caricamento...</div>
     <div id="titolo" aria-live="polite"></div>
     <div id="autore"></div>
-    <div id="prossima"></div><div id="ticker" aria-label="Messaggi degli ascoltatori"><span id="tickerTesto">💬 Scrivi un messaggio e fallo scorrere in radio!</span></div>
-<button id="scriviMsg" type="button">💬 Scrivi un messaggio</button>
-<section id="msgAdmin" hidden style="max-width:520px;margin:18px auto;padding:0 16px"><h2>💬 Messaggi (solo admin)</h2><div id="msgAdminLista"></div></section>
-<dialog id="msgDialog"><h2>💬 Scrivi un messaggio</h2><label>Il tuo nome<input id="msgNome" maxlength="30" placeholder="Es. Marco da Borgo Roma"></label><label>Messaggio<textarea id="msgTesto" maxlength="140" rows="3" placeholder="Scrivi qui..."></textarea></label><p id="msgStato"></p><button type="button" id="msgAnnulla">Annulla</button> <button type="button" id="msgInvia">Invia</button></dialog>
+    <div id="prossima"></div><button id="chatBtn" type="button" style="margin:12px auto 2px;padding:12px 26px;border:2px solid #fff;border-radius:999px;background:#c81428;color:#fff;font-weight:800;font-size:1.05rem;cursor:pointer">💬 Chatta con QLV Radio</button>
     <div id="canzoneCondivisa" hidden aria-live="polite">
       <div class="etichettaCondivisa">🎶 Ti hanno condiviso questa canzone</div>
       <div class="fotoCondivisa" role="img" aria-label="Foto del gruppo"></div>
@@ -2633,6 +2630,25 @@ miniPlayer.addEventListener('click', function () {
   else if (libero > -1) ascoltaLibero(libero);
   aggiornaMiniPlayer();
 });
+</script>
+
+<script>
+(function(){
+var ov=document.createElement('div');
+ov.style.cssText='position:fixed;inset:0;z-index:950;background:#07225c;display:none';
+var fr=document.createElement('iframe');
+fr.style.cssText='width:100%;height:100%;border:0;display:block';
+fr.title='Chatta con QLV Radio';
+ov.appendChild(fr);document.body.appendChild(ov);
+document.getElementById('chatBtn').onclick=function(){
+  fr.src='chat.html'+(location.search.indexOf('admin')>-1?'?admin':'');
+  ov.style.display='block';
+  try{history.pushState({chat:true},'','#chat');}catch(e){}
+};
+function chiudi(){ov.style.display='none';fr.src='about:blank';}
+window.addEventListener('message',function(e){if(e.data==='chiudiChat'){chiudi();try{history.back();}catch(err){}}});
+window.addEventListener('popstate',function(){if(ov.style.display==='block')chiudi();});
+})();
 </script>
 </body>
 </html>

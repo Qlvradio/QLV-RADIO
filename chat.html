@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chatta con QLV Radio</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#07225c;color:#fff;display:flex;flex-direction:column;height:100dvh}
+header{padding:14px 16px;background:#061a4a;display:flex;align-items:center;gap:12px}
+header h1{font-size:1.3rem;margin:0;color:#ffd200;flex:1}
+#torna{background:#ffd200;color:#07225c;border:0;border-radius:999px;padding:10px 16px;font-weight:800;cursor:pointer}
+#msg{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.bolla{max-width:82%;padding:10px 14px;border-radius:18px;background:#fff;color:#14213d;align-self:flex-start;word-wrap:break-word}
+.bolla .nome{font-size:.8rem;font-weight:800;color:#666;display:block}
+.bolla.qlv{background:#c81428;color:#fff;align-self:flex-start;border:2px solid #ffd200}
+.bolla.qlv .nome{color:#ffd200;font-size:.9rem;letter-spacing:.05em}
+.bolla button{margin-left:8px;border:0;border-radius:999px;background:#333;color:#fff;padding:2px 10px;cursor:pointer}
+form{display:flex;gap:8px;padding:12px;background:#061a4a;flex-wrap:wrap}
+input{padding:12px;border-radius:999px;border:2px solid #35579a;font-size:1rem}
+#nome{width:130px}#testo{flex:1;min-width:160px}
+#invia{background:#ffd200;color:#07225c;border:0;border-radius:999px;padding:12px 20px;font-weight:800;cursor:pointer}
+#stato{width:100%;margin:0;font-weight:700;color:#ffd7e4;min-height:1.2em}
+</style>
+</head>
+<body>
+<header><h1>💬 Chatta con QLV Radio</h1><button id="torna" type="button">← Radio</button></header>
+<div id="msg" aria-live="polite"></div>
+<form id="form">
+<input id="nome" maxlength="30" placeholder="Il tuo nome" autocomplete="off">
+<input id="testo" maxlength="200" placeholder="Scrivi un messaggio..." autocomplete="off">
+<button id="invia" type="submit">Invia</button>
+<p id="stato"></p>
+</form>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+firebase.initializeApp({databaseURL:'https://qlv-radio-default-rtdb.firebaseio.com'});
+var db=firebase.database();
+var isAdmin=location.search.indexOf('admin')>-1;
+var HASH='51e25ffc18a521750356f072672e8aa4ac7f2ff8b60b26a937a8e097be471009';
+var codiceOk=false;
+document.getElementById('torna').onclick=function(){if(window.parent!==window){window.parent.postMessage('chiudiChat','*');}else{location.href='./';}};
+var nascosti={}, messaggi={};
+function render(){
+  var box=document.getElementById('msg');box.innerHTML='';
+  Object.keys(messaggi).filter(function(k){return !nascosti[k];})
+   .sort(function(a,b){return messaggi[a].ts-messaggi[b].ts;})
+   .forEach(function(k){var m=messaggi[k];
+    var d=document.createElement('div');d.className='bolla'+(m.per==='qlv'?' qlv':'');
+    var n=document.createElement('span');n.className='nome';n.textContent=m.per==='qlv'?'QLV RADIO':m.da;
+    d.appendChild(n);d.appendChild(document.createTextNode(m.frase));
+    if(isAdmin){var b=document.createElement('button');b.textContent='Elimina';
+      b.onclick=function(){chiediCodice().then(function(ok){if(ok)db.ref('dediche-nascoste/'+k).set(true);});};
+      d.appendChild(b);}
+    box.appendChild(d);});
+  box.scrollTop=box.scrollHeight;
+}
+db.ref('dediche').orderByChild('ts').startAt(Date.now()-7*24*3600*1000).on('value',function(s){
+  messaggi={};var v=s.val()||{};
+  Object.keys(v).forEach(function(k){if(v[k]&&v[k].songId==='__chat__')messaggi[k]=v[k];});
+  render();});
+db.ref('dediche-nascoste').on('value',function(s){nascosti=s.val()||{};render();});
+function sha(t){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)).then(function(b){
+  return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');});}
+function chiediCodice(){
+  if(codiceOk)return Promise.resolve(true);
+  var c=prompt('Codice segreto QLV:');if(!c)return Promise.resolve(false);
+  return sha(c).then(function(h){codiceOk=(h===HASH);if(!codiceOk)alert('Codice sbagliato.');return codiceOk;});
+}
+var ultimo=0;
+document.getElementById('form').onsubmit=function(e){
+  e.preventDefault();
+  var nome=document.getElementById('nome').value.trim().slice(0,30);
+  var testo=document.getElementById('testo').value.trim().slice(0,200);
+  var stato=document.getElementById('stato');
+  if(!testo){stato.textContent='Scrivi un messaggio.';return;}
+  if((nome+' '+testo).replace(/[^0-9]/g,'').length>=7){stato.textContent='Numeri di telefono non ammessi.';return;}
+  if(Date.now()-ultimo<5000){stato.textContent='Aspetta qualche secondo.';return;}
+  function invia(qlv){
+    ultimo=Date.now();
+    db.ref('dediche').push({songId:'__chat__',da:qlv?'QLV RADIO':(nome||'Anonimo'),per:qlv?'qlv':'utente',frase:testo,ts:Date.now()})
+     .then(function(){document.getElementById('testo').value='';stato.textContent='';});
+  }
+  if(isAdmin){chiediCodice().then(function(ok){if(ok)invia(true);});}
+  else{
+    if(!nome){stato.textContent='Scrivi il tuo nome.';return;}
+    if(/qlv/i.test(nome)){stato.textContent='Questo nome è riservato alla radio.';return;}
+    invia(false);
+  }
+};
+if(isAdmin){document.getElementById('nome').value='QLV RADIO';document.getElementById('nome').disabled=true;}
+</script>
+</body>
+</html>
