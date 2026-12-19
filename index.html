@@ -2221,17 +2221,23 @@ function seguiVoti() {
   } catch (e) { seguendo = false; }
 }
 function vota(n) {
-  if (!db) return;
   var id = idDi(brani[n]), gia = !!mieVoti[id];
-  db.ref('voti/' + id).transaction(function (v) {
-    v = v || 0;
-    return gia ? Math.max(0, v - 1) : v + 1;
-  }, function (err, ok) {
-    if (err || !ok) return;
-    if (gia) delete mieVoti[id]; else { mieVoti[id] = true; inviaSuperVoto(id); badgeEvento('voto'); puntiTerritorio(3); }
-    try { localStorage.setItem('qlvVoti', JSON.stringify(mieVoti)); } catch (e) {}
+  var btn = righe[n] && righe[n].vb;
+  if (btn) { if (btn.disabled) return; btn.disabled = true; btn.textContent = '…'; }
+  var url = 'https://qlv-radio-default-rtdb.firebaseio.com/voti/' + encodeURIComponent(id) + '.json';
+  fetch(url + '?x=' + Date.now()).then(function (r) { if (!r.ok) throw new Error('get'); return r.json(); }).then(function (cur) {
+    var nuovo = gia ? Math.max(0, (cur || 0) - 1) : (cur || 0) + 1;
+    return fetch(url, { method: 'PUT', body: JSON.stringify(nuovo) }).then(function (r) {
+      if (!r.ok) throw new Error('put');
+      voti[id] = nuovo;
+      if (gia) delete mieVoti[id]; else { mieVoti[id] = true; inviaSuperVoto(id); badgeEvento('voto'); puntiTerritorio(3); }
+      try { localStorage.setItem('qlvVoti', JSON.stringify(mieVoti)); } catch (e) {}
+      ordina(); aggiornaRighe();
+    });
+  }).catch(function () {
     aggiornaRighe();
-  });
+    window.alert('Voto non registrato: controlla la connessione e riprova.');
+  }).then(function () { if (btn) btn.disabled = false; aggiornaRighe(); });
 }
 // Solo admin (?admin) e col codice segreto: aggiunge 1 voto a ogni clic, senza limite e senza conferma.
 // Nessun super-voto/suono/badge: è una correzione admin, non un voto pubblico.
