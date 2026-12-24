@@ -558,11 +558,27 @@ else badgeInit();
 #msgDialog{border:none;border-radius:20px;padding:22px;max-width:92vw;width:420px}
 #msgDialog input,#msgDialog textarea{width:100%;margin:6px 0 12px;padding:12px;border:2px solid #35579A;border-radius:12px;font-size:1.05rem;box-sizing:border-box}
 .msgAdminRiga{border:1px solid #FF7AA8;border-radius:14px;padding:10px;margin:0 0 8px;text-align:left}
-</style></head>
+</style>
+<style>
+/* Nadàl 2026: decorazione temporanea, sparisce da sola il 7 gennaio 2027 */
+#nadalLuci{position:fixed;top:0;left:0;right:0;height:26px;z-index:60;pointer-events:none;background:
+ radial-gradient(circle at 12px 14px,#ff4757 6px,transparent 7px),
+ radial-gradient(circle at 42px 20px,#ffd100 6px,transparent 7px),
+ radial-gradient(circle at 72px 14px,#2ed573 6px,transparent 7px),
+ radial-gradient(circle at 102px 20px,#54a0ff 6px,transparent 7px);
+ background-size:120px 26px;background-repeat:repeat-x;animation:nadalLuciPulsa 1.2s ease-in-out infinite alternate}
+@keyframes nadalLuciPulsa{from{filter:brightness(.75)}to{filter:brightness(1.35)}}
+#nadalBanner{margin:10px auto 0;max-width:520px;text-align:center;font-family:var(--display);font-weight:800;font-size:clamp(1.5rem,6vw,2.2rem);color:#fff;text-shadow:0 2px 0 #c81428,0 4px 14px rgba(0,0,0,.45)}
+.nadalFiocco{position:fixed;top:-20px;z-index:59;color:#fff;pointer-events:none;animation:nadalNeve linear infinite;text-shadow:0 0 6px rgba(255,255,255,.8)}
+@keyframes nadalNeve{to{transform:translateY(110vh) translateX(30px) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.nadalFiocco,#nadalLuci{animation:none}}
+</style>
+</head>
 <body>
 <header class="testata">
   <h1 aria-label="QLV RADIO"><span aria-hidden="true"><span class="l" style="--i:0">Q</span><span class="l" style="--i:1">L</span><span class="l" style="--i:2">V</span> <span class="l" style="--i:3">R</span><span class="l" style="--i:4">A</span><span class="l" style="--i:5">D</span><span class="l" style="--i:6">I</span><span class="l" style="--i:7">O</span></span></h1>
   <p class="slogan">La radio dei Veronesi par i veneti</p>
+  <div id="nadalBanner" hidden>🎄 Buon Nadàl, Verona! 🎅</div>
 </header>
 <div class="arcate" aria-hidden="true"></div>
 
@@ -2840,6 +2856,24 @@ function poll(){
   }).catch(function(){});
 }
 poll();setInterval(poll,5000);
+})();
+</script>
+
+<script>
+// Decorazione Nadàl: attiva fino al 6 gennaio 2027 compreso, il 7 sparisce da sola.
+(function(){
+  if (new Date() >= new Date(2027,0,7)) return;
+  var luci=document.createElement('div'); luci.id='nadalLuci'; luci.setAttribute('aria-hidden','true'); document.body.appendChild(luci);
+  var banner=document.getElementById('nadalBanner'); if(banner) banner.hidden=false;
+  for(var i=0;i<36;i++){
+    var f=document.createElement('span'); f.className='nadalFiocco'; f.textContent='❄';
+    f.style.left=(Math.random()*100)+'vw';
+    f.style.fontSize=(10+Math.random()*14)+'px';
+    f.style.opacity=(0.45+Math.random()*0.55);
+    f.style.animationDuration=(7+Math.random()*8)+'s';
+    f.style.animationDelay=(-Math.random()*10)+'s';
+    document.body.appendChild(f);
+  }
 })();
 </script>
 </body>
