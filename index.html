@@ -134,7 +134,7 @@ function badgeRender() {
 function badgeInit() {
   if (!badgeStato.inizializzato) {
     var votiSalvati = {};
-    try { votiSalvati = JSON.parse(localStorage.getItem('qlvVoti') || '{}') || {}; } catch (e) {}
+    try { votiSalvati = JSON.parse(localStorage.getItem('qlvVoti20261225') || '{}') || {}; } catch (e) {}
     badgeStato.voti = Math.max(badgeStato.voti || 0, Object.keys(votiSalvati).length);
     try { badgeStato.dediche = Math.max(badgeStato.dediche || 0, Object.keys(JSON.parse(localStorage.getItem('qlvDediche') || '{}')).length); } catch (e) {}
     badgeStato.inizializzato = true;
@@ -698,7 +698,7 @@ var db = null, mio = null;
 var righe = [], libero = -1, voti = {}, mieVoti = {}, seguendo = false;
 var condivisioni = {}, seguendoCondivisioni = false; // conteggio condivisioni: numero mostrato solo admin
 var isAdmin = localStorage.getItem('qlvAdmin')==='1'; // conteggio voti visibile solo a Grande Capo con ?admin
-try { mieVoti = JSON.parse(localStorage.getItem('qlvVoti') || '{}') || {}; } catch (e) { mieVoti = {}; }
+try { mieVoti = JSON.parse(localStorage.getItem('qlvVoti20261225') || '{}') || {}; } catch (e) { mieVoti = {}; }
 
 function idDi(b) { return b.file.replace(/\.[^.\/]*$/, '').toLowerCase().replace(/[^a-z0-9_-]/g, '_'); }
 // Autore facoltativo in playlist.json: { "titolo": "...", "autore": "...", "file": "..." }.
@@ -2247,7 +2247,7 @@ function vota(n) {
       if (!r.ok) throw new Error('put');
       voti[id] = nuovo;
       if (gia) delete mieVoti[id]; else { mieVoti[id] = true; inviaSuperVoto(id); badgeEvento('voto'); puntiTerritorio(3); }
-      try { localStorage.setItem('qlvVoti', JSON.stringify(mieVoti)); } catch (e) {}
+      try { localStorage.setItem('qlvVoti20261225', JSON.stringify(mieVoti)); } catch (e) {}
       ordina(); aggiornaRighe();
     });
   }).catch(function () {
