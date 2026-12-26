@@ -2269,6 +2269,7 @@ function votoAdminDiretto(n, delta, btn) {
     return fetch(url, { method: 'PUT', body: JSON.stringify(nuovo) }).then(function (r) {
       if (!r.ok) throw new Error('put');
       voti[id] = nuovo; ordina();
+      try { var reg = JSON.parse(localStorage.getItem('qlvRegistroAdmin') || '[]'); reg.unshift({titolo:b.titolo, delta:delta, ts:Date.now()}); localStorage.setItem('qlvRegistroAdmin', JSON.stringify(reg.slice(0,200))); mostraRegistroAdmin(); } catch(e) {}
     });
   }).catch(function () {
     window.alert('Voto non cambiato: controlla la connessione e riprova.');
@@ -2875,6 +2876,28 @@ poll();setInterval(poll,5000);
     document.body.appendChild(f);
   }
 })();
+
+function mostraRegistroAdmin(){
+  if(!isAdmin) return;
+  var box=document.getElementById('registroAdmin');
+  if(!box){
+    box=document.createElement('div'); box.id='registroAdmin';
+    box.style.cssText='max-width:520px;margin:26px auto;padding:0 16px;text-align:left;color:#fff';
+    document.body.appendChild(box);
+  }
+  var reg=[]; try{ reg=JSON.parse(localStorage.getItem('qlvRegistroAdmin')||'[]'); }catch(e){}
+  var h='<h2 style="font-size:1.4rem">📋 I miei + e − (solo tu)</h2>';
+  if(!reg.length) h+='<p>Nessun + registrato da adesso in poi.</p>';
+  reg.forEach(function(r){
+    var d=new Date(r.ts);
+    h+='<p style="margin:6px 0">'+(r.delta>0?'➕ +1':'➖ −1')+' <b></b> · '+d.toLocaleDateString('it-IT')+' '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'</p>';
+  });
+  box.innerHTML=h;
+  var bs=box.querySelectorAll('b');
+  reg.forEach(function(r,i){ if(bs[i]) bs[i].textContent=r.titolo; });
+}
+if(isAdmin){ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mostraRegistroAdmin); else mostraRegistroAdmin(); }
 </script>
+
 </body>
 </html>
