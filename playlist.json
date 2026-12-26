@@ -1,28 +1,110 @@
 [
  {
+  "titolo": "Viva la patata ®",
+  "autore": "Bolca Sound feat. DJ Fanu",
+  "file": "Viva la patata.mp3",
+  "nuovoDal": "2026-12-18T21:02:43+01:00"
+ },
+ {
+  "titolo": "Se Giulietta fusse sta Giulietto ®",
+  "autore": "Sandrà e Raimondó",
+  "file": "Se Giulietta fusse sta Giulietto.mp3",
+  "nuovoDal": "2026-12-24T14:17:10+01:00"
+ },
+ {
+  "titolo": "Stracagataménte ®",
+  "autore": "Annaliso feat. DJ Fanu",
+  "file": "Stracagataménte.mp3",
+  "nuovoDal": "2026-12-25T20:56:58+01:00"
+ },
+ {
+  "titolo": "Veronesi tuti mati ®",
+  "autore": "DJ Fanu",
+  "file": "veronesitutimati.mp3"
+ },
+ {
+  "titolo": "A l'ombra del Bentegodi ®",
+  "autore": "Bentegodi Boys feat. DJ Fanu",
+  "file": "A l'ombra del Bentegodi.mp3",
+  "nuovoDal": "2026-12-18T19:14:41+01:00"
+ },
+ {
+  "titolo": "Che campani! ®",
+  "autore": "Hotel San Giorgio",
+  "file": "CheCampani!.mp3",
+  "nuovoDal": "2026-12-21T20:49:48+01:00"
+ },
+ {
+  "titolo": "Nadàl a Verona ®",
+  "autore": "Panetton Remigrascion",
+  "file": "SaltaElbotón.mp3",
+  "nuovoDal": "2026-12-24T11:01:00+01:00"
+ },
+ {
+  "titolo": "Dal campetto al municipio ®",
+  "autore": "Bentegodi Boys feat. DJ Fanu",
+  "file": "Dal campetto al municipio.mp3",
+  "nuovoDal": "2026-12-24T11:09:33+01:00"
+ },
+ {
+  "titolo": "Berto nel baùl ®",
+  "autore": "Berto da Legnago",
+  "file": "Berto nel Baùl.mp3",
+  "nuovoDal": "2026-12-25T20:40:48+01:00"
+ },
+ {
+  "titolo": "El lago lé mio ®",
+  "autore": "Garda leiks",
+  "file": "El lago lè mio.mp3",
+  "nuovoDal": "2026-12-26T10:12:57+01:00"
+ },
+ {
   "titolo": "Filovia",
   "autore": "Duo Peldocca",
   "file": "impraticabile.mp3"
  },
  {
-  "titolo": "Dalla bassa",
-  "autore": "Bassa Boys",
-  "file": "dallabassa.mp3"
+  "titolo": "Pearà",
+  "autore": "Bianchi per caso",
+  "file": "pearà.mp3"
+ },
+ {
+  "titolo": "Maja la formaja",
+  "autore": "DJ Fanu",
+  "file": "formaja.mp3"
+ },
+ {
+  "titolo": "Ronaldo dei poveri ®",
+  "autore": "Garda leiks",
+  "file": "ronaldodeipoveri.mp3",
+  "nuovoDal": "2026-12-17T11:49:46+01:00"
+ },
+ {
+  "titolo": "Se te tàse te mel base ®",
+  "autore": "The Scólors",
+  "file": "Setetasetemelbase.mp3",
+  "nuovoDal": "2026-12-17T21:29:49+01:00"
+ },
+ {
+  "titolo": "Sbùsa, testa de mona ®",
+  "autore": "Il cattivo",
+  "file": "Sbùsa, testa de mona.mp3",
+  "nuovoDal": "2026-12-18T19:01:51+01:00"
+ },
+ {
+  "titolo": "Méza Fritola",
+  "autore": "DJ Fanu",
+  "file": "mezafritola.mp3"
+ },
+ {
+  "titolo": "Bici",
+  "autore": "DJ Fanu",
+  "file": "bici.mp3"
  },
  {
   "titolo": "Pippoli",
   "autore": "Lessinias Style",
   "file": "pippoli.mp3"
- },
- {
-  "titolo": "Bei l'asé",
-  "autore": "Gabry PontePossaro",
-  "file": "magrebo.mp3"
- },
- {
-  "titolo": "Pearà",
-  "autore": "Bianchi per caso",
-  "file": "pearà.mp3"
  },
  {
   "titolo": "Vàche",
@@ -33,17 +115,6 @@
   "titolo": "Piuttosto",
   "autore": "Bed Gianny",
   "file": "piutosto.mp3"
- },
- {
-  "titolo": "Viva la patata ®",
-  "autore": "Bolca Sound feat. DJ Fanu",
-  "file": "Viva la patata.mp3",
-  "nuovoDal": "2026-12-18T21:02:43+01:00"
- },
- {
-  "titolo": "Veronesi tuti mati ®",
-  "autore": "DJ Fanu",
-  "file": "veronesitutimati.mp3"
  },
  {
   "titolo": "Bam Bam",
@@ -57,41 +128,9 @@
   "nuovoDal": "2026-12-17T11:49:46+01:00"
  },
  {
-  "titolo": "A l'ombra del Bentegodi ®",
-  "autore": "Bentegodi Boys feat. DJ Fanu",
-  "file": "A l'ombra del Bentegodi.mp3",
-  "nuovoDal": "2026-12-18T19:14:41+01:00"
- },
- {
-  "titolo": "Tempo",
-  "autore": "Ledi Elle",
-  "file": "tempocul1.mp3"
- },
- {
   "titolo": "Rosario",
   "autore": "The Scólors",
   "file": "rosario.mp3"
- },
- {
-  "titolo": "Spizza",
-  "autore": "Diggéi Smarsix feat. Annaslisa",
-  "file": "spizza.mp3"
- },
- {
-  "titolo": "Maja la formaja",
-  "autore": "DJ Fanu",
-  "file": "formaja.mp3"
- },
- {
-  "titolo": "Centro",
-  "autore": "Borgo Trento's Boys",
-  "file": "centro.mp3"
- },
- {
-  "titolo": "Ronaldo dei poveri ®",
-  "autore": "Garda leiks",
-  "file": "ronaldodeipoveri.mp3",
-  "nuovoDal": "2026-12-17T11:49:46+01:00"
  },
  {
   "titolo": "Fredo, giàsso, nebbia..",
@@ -99,16 +138,70 @@
   "file": "Fredo.mp3"
  },
  {
-  "titolo": "Se te tàse te mel base ®",
-  "autore": "The Scólors",
-  "file": "Setetasetemelbase.mp3",
-  "nuovoDal": "2026-12-17T21:29:49+01:00"
+  "titolo": "Sgionfo",
+  "autore": "Borgo Venetian Group",
+  "file": "sgionfo.mp3"
  },
  {
-  "titolo": "Sbùsa, testa de mona ®",
-  "autore": "Il cattivo",
-  "file": "Sbùsa, testa de mona.mp3",
-  "nuovoDal": "2026-12-18T19:01:51+01:00"
+  "titolo": "Tutù mussetta",
+  "autore": "La Maternas",
+  "file": "tutu.mp3"
+ },
+ {
+  "titolo": "Castagne",
+  "autore": "Scorezona",
+  "file": "castagne.mp3"
+ },
+ {
+  "titolo": "Ale bombe del canón",
+  "autore": "Borgo Roma gang",
+  "file": "bombe.mp3"
+ },
+ {
+  "titolo": "Pim pum pam",
+  "autore": "Valpo diggej",
+  "file": "pimpumpam.mp3"
+ },
+ {
+  "titolo": "Lé sensa cóa",
+  "autore": "Diggéi Smarsix",
+  "file": "coa.mp3"
+ },
+ {
+  "titolo": "Pan e Vin Remastered ®",
+  "autore": "Iódel casso",
+  "file": "panvin.mp3",
+  "nuovoDal": "2026-12-21T07:54:51+01:00"
+ },
+ {
+  "titolo": "La Gigiótta",
+  "autore": "Vangaboys",
+  "file": "lagigiotta.mp3"
+ },
+ {
+  "titolo": "Dalla bassa",
+  "autore": "Bassa Boys",
+  "file": "dallabassa.mp3"
+ },
+ {
+  "titolo": "Bei l'asé",
+  "autore": "Gabry PontePossaro",
+  "file": "magrebo.mp3"
+ },
+ {
+  "titolo": "Tempo",
+  "autore": "Ledi Elle",
+  "file": "tempocul1.mp3"
+ },
+ {
+  "titolo": "Spizza",
+  "autore": "Diggéi Smarsix feat. Annaslisa",
+  "file": "spizza.mp3"
+ },
+ {
+  "titolo": "Centro",
+  "autore": "Borgo Trento's Boys",
+  "file": "centro.mp3"
  },
  {
   "titolo": "Alta e bassa",
@@ -131,29 +224,9 @@
   "file": "agnel.mp3"
  },
  {
-  "titolo": "Sgionfo",
-  "autore": "Borgo Venetian Group",
-  "file": "sgionfo.mp3"
- },
- {
-  "titolo": "Méza Fritola",
-  "autore": "DJ Fanu",
-  "file": "mezafritola.mp3"
- },
- {
   "titolo": "Póro Béllun! ",
   "autore": "Houseleon",
   "file": "porobelun.mp3"
- },
- {
-  "titolo": "Tutù mussetta",
-  "autore": "La Maternas",
-  "file": "tutu.mp3"
- },
- {
-  "titolo": "Bici",
-  "autore": "DJ Fanu",
-  "file": "bici.mp3"
  },
  {
   "titolo": "A casa dei altri",
@@ -171,11 +244,6 @@
   "file": "vicensa.mp3"
  },
  {
-  "titolo": "Castagne",
-  "autore": "Scorezona",
-  "file": "castagne.mp3"
- },
- {
   "titolo": "Paga ben",
   "autore": "Diggéi Smarsix",
   "file": "pagaben.mp3"
@@ -191,16 +259,6 @@
   "file": "ultimo.mp3"
  },
  {
-  "titolo": "Ale bombe del canón",
-  "autore": "Borgo Roma gang",
-  "file": "bombe.mp3"
- },
- {
-  "titolo": "Pim pum pam",
-  "autore": "Valpo diggej",
-  "file": "pimpumpam.mp3"
- },
- {
   "titolo": "Michelàsso",
   "autore": "Ace of bassa",
   "file": "michelasso.mp3"
@@ -211,67 +269,9 @@
   "file": "Rap.mp3"
  },
  {
-  "titolo": "Lé sensa cóa",
-  "autore": "Diggéi Smarsix",
-  "file": "coa.mp3"
- },
- {
-  "titolo": "Pan e Vin Remastered ®",
-  "autore": "Iódel casso",
-  "file": "panvin.mp3",
-  "nuovoDal": "2026-12-21T07:54:51+01:00"
- },
- {
   "titolo": "Abuso",
   "autore": "Borgo Venessia Angels",
   "file": "abuso.mp3"
- },
- {
-  "titolo": "La Gigiótta",
-  "autore": "Vangaboys",
-  "file": "lagigiotta.mp3"
- },
- {
-  "titolo": "Che campani! ®",
-  "autore": "Hotel San Giorgio",
-  "file": "CheCampani!.mp3",
-  "nuovoDal": "2026-12-21T20:49:48+01:00"
- },
- {
-  "titolo": "Nadàl a Verona ®",
-  "autore": "Panetton Remigrascion",
-  "file": "SaltaElbotón.mp3",
-  "nuovoDal": "2026-12-24T11:01:00+01:00"
- },
- {
-  "titolo": "Dal campetto al municipio ®",
-  "autore": "Bentegodi Boys feat. DJ Fanu",
-  "file": "Dal campetto al municipio.mp3",
-  "nuovoDal": "2026-12-24T11:09:33+01:00"
- },
- {
-  "titolo": "Se Giulietta fusse sta Giulietto ®",
-  "autore": "Sandrà e Raimondó",
-  "file": "Se Giulietta fusse sta Giulietto.mp3",
-  "nuovoDal": "2026-12-24T14:17:10+01:00"
- },
- {
-  "titolo": "Berto nel baùl ®",
-  "autore": "Berto da Legnago",
-  "file": "Berto nel Baùl.mp3",
-  "nuovoDal": "2026-12-25T20:40:48+01:00"
- },
- {
-  "titolo": "Stracagataménte ®",
-  "autore": "Annaliso feat. DJ Fanu",
-  "file": "Stracagataménte.mp3",
-  "nuovoDal": "2026-12-25T20:56:58+01:00"
- },
- {
-  "titolo": "El lago lé mio ®",
-  "autore": "Garda leiks",
-  "file": "El lago lè mio.mp3",
-  "nuovoDal": "2026-12-26T10:12:57+01:00"
  },
  {
   "titolo": "Al Vinìtaly ®",
