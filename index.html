@@ -2786,7 +2786,15 @@ function dbOk(){return typeof db!=='undefined'&&db;}
 function entra(){
   if(mioRef)return;
   mioRef=true;fetch('https://qlv-radio-default-rtdb.firebaseio.com/voti-live.json',{method:'POST',body:JSON.stringify({songId:mioId,ts:Date.now()})}).catch(function(){});
-  
+  try{
+    var oggi=new Date().toDateString();
+    if(localStorage.getItem('qlvAdmin')!=='1'&&localStorage.getItem('qlvAscoltoGiorno')!==oggi){
+      var did=localStorage.getItem('qlvDispositivo');
+      if(!did){did=Math.random().toString(36).slice(2,12);localStorage.setItem('qlvDispositivo',did);}
+      localStorage.setItem('qlvAscoltoGiorno',oggi);
+      fetch('https://qlv-radio-default-rtdb.firebaseio.com/voti-live.json',{method:'POST',body:JSON.stringify({songId:'__ascolto__'+did,ts:Date.now()})}).catch(function(){});
+    }
+  }catch(e){}
 }
 function esci(){clearInterval(window.__presTimer);mioRef=null;}
 var audio=document.getElementById('a');
@@ -2798,7 +2806,7 @@ if(localStorage.getItem('qlvAdmin')==='1'&&location.search.indexOf('admin')>-1){
   document.body.appendChild(box);
   (function segui(){
     
-    function conta(){fetch('https://qlv-radio-default-rtdb.firebaseio.com/voti-live.json?x='+Date.now()).then(function(r){return r.json();}).then(function(v){v=v||{};var ids={};Object.keys(v).forEach(function(k){if(v[k]&&v[k].songId&&v[k].songId.indexOf('__presenza__')===0&&v[k].ts>Date.now()-45000)ids[v[k].songId]=1;});box.textContent='🎧 In ascolto ora: '+Object.keys(ids).length;}).catch(function(){box.textContent='🎧 In ascolto ora: 0';});}conta();setInterval(conta,8000);
+    function conta(){fetch('https://qlv-radio-default-rtdb.firebaseio.com/voti-live.json?x='+Date.now()).then(function(r){return r.json();}).then(function(v){v=v||{};var ids={};Object.keys(v).forEach(function(k){if(v[k]&&v[k].songId&&v[k].songId.indexOf('__presenza__')===0&&v[k].ts>Date.now()-45000)ids[v[k].songId]=1;});var mezzanotte=new Date();mezzanotte.setHours(0,0,0,0);var giorno={};Object.keys(v).forEach(function(k){if(v[k]&&v[k].songId&&v[k].songId.indexOf('__ascolto__')===0&&v[k].ts>=mezzanotte.getTime())giorno[v[k].songId]=1;});box.textContent='🎧 In ascolto ora: '+Object.keys(ids).length+' · 📅 Ascolti oggi: '+Object.keys(giorno).length;}).catch(function(){box.textContent='🎧 In ascolto ora: 0';});}conta();setInterval(conta,8000);
   })();
 }
 })();
